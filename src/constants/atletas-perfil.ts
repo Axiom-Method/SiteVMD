@@ -10,7 +10,8 @@ import { VIDEO_SEMANA, VIDEOS_DESTAQUE, type VideoDestaque } from "@/constants/n
 import { buscarAtleta, listarAtletas, type DadosAtleta } from "@/services/atleta.service";
 
 /** Um número do perfil. `traducoes` vem dos campos cadastrados no painel admin (sem ela, usa o dicionário). */
-export type Estatistica = { rotulo: string; valor: number; traducoes?: Partial<Record<"en" | "es" | "it", string>> };
+/** valor null: o número está configurado para o esporte, mas ainda não foi preenchido para o atleta */
+export type Estatistica = { rotulo: string; valor: number | null; traducoes?: Partial<Record<"en" | "es" | "it", string>> };
 
 export type PerfilAtleta = DadosAtleta & {
   temporada: string;

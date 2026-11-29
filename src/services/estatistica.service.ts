@@ -21,7 +21,11 @@ export async function camposDoAtleta(esporte?: string, posicao?: string): Promis
 
 export type NumerosAtleta = { temporada: string; estatisticas: Estatistica[] };
 
-/** Números da temporada mais recente do atleta, já na ordem e com as traduções dos rótulos. */
+/**
+ * Números da temporada mais recente do atleta, já na ordem e com as traduções dos rótulos.
+ * Cada número configurado para o esporte/posição vira um bloco no perfil, mesmo sem valor ainda (valor null),
+ * para o layout seguir exatamente o que o administrador definiu em /admin/numeros.
+ */
 export async function numerosDoAtleta(atleta: PerfilAtleta): Promise<NumerosAtleta> {
   const exemplo = { temporada: atleta.temporada, estatisticas: [...atleta.estatisticas] };
   if (!bancoConfigurado) return exemplo;
@@ -36,19 +40,20 @@ export async function numerosDoAtleta(atleta: PerfilAtleta): Promise<NumerosAtle
       orderBy: { temporada: "desc" },
       select: { temporada: true },
     });
-    if (!ultima) return { temporada: atleta.temporada, estatisticas: [] };
 
-    const valores = await db.estatisticaAtleta.findMany({
-      where: { atletaSlug: atleta.slug, temporada: ultima.temporada, campoId: { in: ids } },
-    });
+    const valores = !ultima
+      ? []
+      : await db.estatisticaAtleta.findMany({
+          where: { atletaSlug: atleta.slug, temporada: ultima.temporada, campoId: { in: ids } },
+        });
     const porCampo = new Map(valores.map((v) => [v.campoId, v.valor]));
 
-    const estatisticas = campos.flatMap((c): Estatistica[] => {
-      const valor = porCampo.get(c.id);
-      if (valor === undefined) return [];
-      return [{ rotulo: c.rotulo, valor, traducoes: { en: c.rotuloEn ?? undefined, es: c.rotuloEs ?? undefined, it: c.rotuloIt ?? undefined } }];
-    });
-    return { temporada: ultima.temporada, estatisticas };
+    const estatisticas = campos.map((c): Estatistica => ({
+      rotulo: c.rotulo,
+      valor: porCampo.get(c.id) ?? null,
+      traducoes: { en: c.rotuloEn ?? undefined, es: c.rotuloEs ?? undefined, it: c.rotuloIt ?? undefined },
+    }));
+    return { temporada: ultima?.temporada ?? atleta.temporada, estatisticas };
   } catch (erro) {
     // Banco fora do ar não derruba o perfil público: mostra os números de exemplo
     console.error("[estatisticas] falha ao ler o banco; usando os números de exemplo", erro);
