@@ -57,9 +57,9 @@ export default async function ImagemAtleta({ params }: { params: Promise<{ slug:
           </div>
           <div style={{ display: "flex", fontSize: 78, fontWeight: 800, lineHeight: 1.05, marginTop: 16  }}>{nome.toUpperCase()}</div>
           <div style={{ display: "flex", fontSize: 32, color: "#ccc", marginTop: 14  }}>{atleta?.clube ?? ""}</div>
-          {numeros && numeros.estatisticas.length > 0 && (
+          {numeros && numeros.estatisticas.some((e) => e.valor !== null) && (
             <div style={{ display: "flex", gap: 46, marginTop: 44 }}>
-              {numeros.estatisticas.slice(0, 3).map((e) => (
+              {numeros.estatisticas.filter((e) => e.valor !== null).slice(0, 3).map((e) => (
                 <div key={e.rotulo} style={{ display: "flex", flexDirection: "column" }}>
                   <span style={{ fontSize: 64, fontWeight: 800, color: "#e8550f", lineHeight: 1 }}>{e.valor}</span>
                   <span style={{ fontSize: 22, color: "#aaa", marginTop: 6 }}>{rotuloEstatistica(t, idioma, e)}</span>

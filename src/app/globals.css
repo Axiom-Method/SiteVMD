@@ -768,8 +768,8 @@ body::after {
 .perfil__voltar { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; margin-bottom: 1.25rem; font-family: var(--fonte-titulo); font-weight: 600; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: rgba(242, 240, 239, .7); transition: color .2s ease; }
 .perfil__voltar:hover { color: var(--laranja-2); }
 /* Perfil do atleta no padrão dos portais esportivos: grade firme, poucos elementos e bem alinhados.
-   Topo em duas colunas (identificação e números | foto), ficha técnica em destaque logo abaixo,
-   depois a cartinha com o contato e os vídeos. O clube aparece só na ficha. */
+   Identificação no topo; painel com foto (esquerda) e números em grade 2x2 (direita); vídeos em
+   faixa larga logo abaixo; depois conquistas e a cartinha com o contato. */
 .perfil__aviso { margin-top: 1rem; font-size: .85rem; color: rgba(242, 240, 239, .55); }
 
 .atleta {
@@ -779,8 +779,14 @@ body::after {
     radial-gradient(ellipse 40% 55% at 78% 40%, rgba(232, 85, 15, .16), transparent 70%),
     linear-gradient(180deg, #121212, var(--preto));
 }
-.atleta__grade { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; margin-top: .75rem; }
-.atleta__texto { container-type: inline-size; }
+.atleta__texto { container-type: inline-size; margin-top: .75rem; }
+.atleta__texto .atleta__nome { max-width: 16ch; }
+
+/* Painel: foto grande à esquerda (1fr maior), números em grade 2x2 à direita, mesma altura */
+.atleta__painel {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(1rem, 2.5vw, 1.75rem);
+  align-items: stretch; margin-top: clamp(2rem, 4vw, 3rem);
+}
 
 /* Identificação: selo com o número da camisa + posição e esporte */
 .atleta__meta {
@@ -806,22 +812,38 @@ body::after {
 /* Rótulo pequeno das seções internas (temporada, ficha) */
 .atleta__rotulo { margin-bottom: 1rem; font-size: .72rem; font-weight: 600; letter-spacing: .2em; color: rgba(242, 240, 239, .55); }
 
-/* Números da temporada: em linha, separados por fios, como a linha de estatísticas de um portal */
-.atleta__numeros { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--borda); }
-.atleta__numeros .numeros { display: flex; flex-wrap: wrap; gap: 1rem 0; margin: 0; }
-.atleta__numeros .numero {
-  display: flex; flex-direction: column-reverse; padding: 0 clamp(1.25rem, 3vw, 2.25rem);
-  border: 0; border-left: 1px solid var(--borda); border-radius: 0; background: none; box-shadow: none;
+/* Números da temporada: grade 2x2 de cartões quadrados ao lado da foto */
+.atleta__numeros { display: flex; flex-direction: column; min-width: 0; }
+.atleta__numeros .numeros {
+  flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr;
+  gap: clamp(1rem, 2.5vw, 1.75rem); margin: 0;
 }
-.atleta__numeros .numero:first-child { padding-left: 0; border-left: 0; }
-.atleta__numeros .numero dd { margin: 0; font-size: clamp(2.2rem, 4vw, 3rem); }
-.atleta__numeros .numero dt { margin-top: .35rem; font-size: .68rem; }
-.atleta__numeros .vazio { margin: 0; font-size: .95rem; color: rgba(242, 240, 239, .6); }
+.atleta__numeros .numero {
+  display: flex; flex-direction: column-reverse; justify-content: center; gap: .5rem; min-height: 9rem;
+  padding: clamp(1.1rem, 2.5vw, 1.75rem);
+}
+/* Quantidade de blocos vem do painel: com número ímpar, o último ocupa a linha inteira */
+.atleta__numeros .numero:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.atleta__numeros .numero dd { margin: 0; font-size: clamp(2.4rem, 5vw, 3.75rem); }
+.atleta__numeros .numero--vazio dd { color: rgba(242, 240, 239, .3); }
+.atleta__numeros .numero dt { font-size: .7rem; }
+.atleta__numeros .vazio {
+  flex: 1; display: grid; place-items: center; margin: 0; padding: 2rem; text-align: center;
+  border: 1px dashed var(--borda); border-radius: var(--raio); font-size: .95rem; color: rgba(242, 240, 239, .6);
+}
 .atleta__texto .acoes { margin-top: 2rem; }
+
+/* Vídeos: faixa larga logo abaixo do painel */
+.atleta__videos { border-top: 1px solid var(--borda); }
+/* Sem vídeos: a faixa continua com o mesmo formato, como um espaço reservado */
+.atleta__videos .vazio {
+  display: grid; place-items: center; min-height: clamp(12rem, 28vw, 20rem); margin-top: 2rem; padding: 2rem; text-align: center;
+  border: 1px dashed var(--borda-forte); border-radius: var(--raio); background: rgba(255, 255, 255, .02); opacity: 1; color: rgba(242, 240, 239, .6);
+}
 
 /* Foto: recorte limpo, cantos do sistema, um fio laranja na base */
 .atleta__foto {
-  position: relative; margin: 0; aspect-ratio: 4 / 5; overflow: hidden;
+  position: relative; margin: 0; aspect-ratio: 5 / 4; min-height: 100%; overflow: hidden;
   border: 1px solid var(--borda-forte); border-radius: var(--raio); background: #1d1d1d;
   box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .9);
 }
@@ -832,22 +854,6 @@ body::after {
   font-family: var(--fonte-titulo); font-weight: 600; font-size: clamp(4rem, 12vw, 7rem); color: rgba(242, 240, 239, .18);
 }
 
-/* Ficha técnica: bloco de destaque, valores grandes. As linhas entre os itens vêm do fundo (gap de 1px) */
-.atleta__ficha { margin-top: clamp(2.5rem, 5vw, 3.5rem); }
-/* Título da ficha com mais presença: as informações do atleta são parte central do perfil */
-.atleta__ficha .atleta__rotulo { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.1rem; font-size: .85rem; color: var(--gelo); }
-.atleta__ficha .atleta__rotulo::before { content: ""; width: 1.75rem; height: 3px; background: linear-gradient(90deg, var(--laranja), var(--laranja-2)); }
-.specs {
-  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; margin: 0;
-  border: 1px solid var(--borda); border-radius: var(--raio); overflow: hidden; background: var(--borda);
-  box-shadow: var(--brilho-topo), var(--sombra-card);
-}
-.spec { display: flex; flex-direction: column; justify-content: flex-start; gap: .5rem; padding: clamp(1.1rem, 2vw, 1.5rem) clamp(1rem, 1.8vw, 1.4rem); background: #1b1b1b; }
-.spec dt { font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgba(242, 240, 239, .55); }
-.spec dd { margin: 0; font-family: var(--fonte-titulo); font-weight: 600; font-size: clamp(1.25rem, 2vw, 1.7rem); line-height: 1.15; color: var(--gelo); overflow-wrap: anywhere; }
-/* Dado não informado: continua visível, em tom mais baixo */
-.spec--vazio dd { font-family: var(--fonte-texto); font-weight: 400; font-style: italic; font-size: .95rem; line-height: 1.4; color: rgba(242, 240, 239, .45); }
-
 /* Cartinha + contato */
 .atleta-contato {
   padding: clamp(4rem, 8vw, 6rem) 0; border-top: 1px solid var(--borda);
@@ -856,19 +862,15 @@ body::after {
 .atleta-contato__grade { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(2.5rem, 7vw, 6rem); align-items: center; max-width: 62rem; }
 .atleta-contato__texto .acoes { margin-top: 1.75rem; }
 
-@media (max-width: 1000px) {
-  .specs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
 @media (max-width: 900px) {
-  .atleta__grade { grid-template-columns: 1fr; }
-  .atleta__foto { order: -1; width: min(100%, 460px); margin-inline: auto; }
+  .atleta__painel { grid-template-columns: 1fr; }
+  .atleta__foto { min-height: 0; }
   .atleta-contato__grade { grid-template-columns: 1fr; justify-items: center; text-align: center; }
   .atleta-contato__texto .titulo-secao::before { margin-inline: auto; }
   .atleta-contato__texto .acoes { justify-content: center; }
 }
 @media (max-width: 560px) {
-  .specs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .atleta__numeros .numero { padding: 0 1.1rem; }
+  .atleta__numeros .numero { min-height: 7rem; }
 }
 
 .conquistas { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }

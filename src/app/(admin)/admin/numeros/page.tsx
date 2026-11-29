@@ -70,6 +70,11 @@ export default async function AdminNumeros({ searchParams }: Props) {
         pode ter números próprios (ex.: Goleiro), que substituem os padrão para os atletas daquela posição. Sem tradução,
         o rótulo aparece em português nos outros idiomas.
       </p>
+      <p className="admin__texto">
+        No perfil, cada número vira um bloco ao lado da foto, em duas colunas e na ordem definida aqui. Quatro números
+        formam uma grade 2×2 da altura da foto; com número ímpar, o último bloco ocupa a linha inteira. Número ainda não
+        preenchido para o atleta aparece como “—”.
+      </p>
       <Aviso ok={busca.ok} erro={busca.erro} />
 
       <nav className="admin-indice" aria-label="Esportes">

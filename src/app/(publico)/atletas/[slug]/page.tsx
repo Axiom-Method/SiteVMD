@@ -17,7 +17,7 @@ import { linkWhatsApp } from "@/constants/site";
 import { iniciais } from "@/lib/utils";
 import { alternativas } from "@/i18n/config";
 import { LinkIdioma } from "@/i18n/cliente";
-import { formatarNumero, preencher } from "@/i18n/formatar";
+import { preencher } from "@/i18n/formatar";
 import { obterTextos } from "@/i18n/servidor";
 import { numerosDoAtleta } from "@/services/estatistica.service";
 import { funcaoAtleta, semFuncao, traduzirCategoria, traduzirValor } from "@/i18n/valores";
@@ -49,27 +49,15 @@ export default async function PerfilAtletaPage({ params }: Props) {
   // Só atletas publicados (atleta.service)
   const atleta = await buscarPerfil(slug);
   if (!atleta) notFound();
-  const { idioma, t } = await obterTextos();
+  const { t } = await obterTextos();
   // Números vêm do banco (editados no painel admin); sem banco, os de exemplo
   const numeros = await numerosDoAtleta(atleta);
 
   const posicao = traduzirValor(t, "posicoes", atleta.posicao);
   const categoria = traduzirCategoria(t, atleta.categoria);
-  const altura = atleta.alturaCm
-    ? `${formatarNumero(atleta.alturaCm / 100, idioma, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m`
-    : "";
   const funcao = funcaoAtleta(t, atleta.posicao, atleta.categoria);
   // Linha de identificação acima do nome: posição e esporte (o número da camisa vai num selo ao lado)
   const meta = [posicao, traduzirValor(t, "modalidades", atleta.esporte)].filter(Boolean).join(" · ");
-  // Especificações (faixa abaixo do topo). O clube entra aqui, sem destaque; o que faltar aparece como "não compartilhado"
-  const specs = [
-    { rotulo: t.perfil.ficha.altura, valor: altura },
-    { rotulo: t.perfil.ficha.peso, valor: atleta.pesoKg ? `${atleta.pesoKg} kg` : "" },
-    { rotulo: t.perfil.ficha.pe, valor: traduzirValor(t, "pe", atleta.pe) },
-    { rotulo: t.perfil.ficha.nacionalidade, valor: traduzirValor(t, "nacionalidades", atleta.nacionalidade) },
-    { rotulo: t.perfil.ficha.categoria, valor: categoria },
-    { rotulo: t.perfil.ficha.clube, valor: atleta.clube },
-  ];
   // Nome: primeiro nome mais leve, o resto em negrito. O tamanho acompanha a maior palavra (--letras),
   // para nenhuma palavra ser quebrada no meio; nomes longos quebram entre palavras, equilibrados.
   const [primeiroNome, ...resto] = atleta.nome.split(" ");
@@ -92,15 +80,14 @@ export default async function PerfilAtletaPage({ params }: Props) {
       />
       <Holofote />
 
-      {/* Topo: identificação, números e ações à esquerda; a foto do atleta à direita */}
+      {/* Topo: identificação; abaixo, a foto à esquerda e os números (grade 2x2) à direita; depois os vídeos */}
       <section className="atleta" aria-labelledby="perfil-nome">
         <div className="container">
           <LinkIdioma href="/atletas" className="perfil__voltar">
             <span aria-hidden="true">←</span> {t.perfil.voltar}
           </LinkIdioma>
 
-          <div className="atleta__grade">
-            <Revelar className="atleta__texto">
+          <Revelar className="atleta__texto">
               <p className="atleta__meta">
                 {atleta.numero !== undefined && (
                   <span className="atleta__numero">
@@ -122,14 +109,6 @@ export default async function PerfilAtletaPage({ params }: Props) {
               </h1>
               {atleta.bio && <p className="atleta__bio">{atleta.bio}</p>}
 
-              {/* Números da temporada (sem notas/atributos: o site não compara atletas por nota) */}
-              <div className="atleta__numeros" aria-labelledby="numeros">
-                <h2 id="numeros" className="atleta__rotulo">
-                  {preencher(t.perfil.temporada, { ano: numeros.temporada })}
-                </h2>
-                <NumerosTemporada estatisticas={numeros.estatisticas.slice(0, 4)} />
-              </div>
-
               <div className="acoes">
                 <ButtonLink href={linkWhatsApp(mensagem)} className="btn--seta">
                   {t.perfil.interesse}
@@ -141,34 +120,44 @@ export default async function PerfilAtletaPage({ params }: Props) {
                   </ButtonLink>
                 )}
               </div>
-            </Revelar>
+          </Revelar>
 
+          {/* Painel: foto grande à esquerda, números da temporada em grade 2x2 à direita */}
+          <div className="atleta__painel">
             <figure className="atleta__foto">
               {atleta.foto ? (
-                <Image src={atleta.foto} alt={atleta.nome} fill priority sizes="(max-width: 900px) 92vw, 460px" className="atleta__img" />
+                <Image src={atleta.foto} alt={atleta.nome} fill priority sizes="(max-width: 900px) 92vw, 640px" className="atleta__img" />
               ) : (
                 <span className="atleta__iniciais" aria-hidden="true">
                   {iniciais(atleta.nome)}
                 </span>
               )}
             </figure>
+
+            {/* Números da temporada (sem notas/atributos: o site não compara atletas por nota) */}
+            <div className="atleta__numeros" aria-labelledby="numeros">
+              <h2 id="numeros" className="atleta__rotulo">
+                {preencher(t.perfil.temporada, { ano: numeros.temporada })}
+              </h2>
+              {/* Um bloco por número configurado no painel (/admin/numeros) para o esporte/posição do atleta */}
+              <NumerosTemporada estatisticas={numeros.estatisticas} />
+            </div>
           </div>
         </div>
+      </section>
 
-        {/* Ficha técnica: bloco de destaque logo abaixo do topo, valores grandes e rótulos claros */}
-        <section className="container atleta__ficha" aria-labelledby="ficha-titulo">
-          <h2 id="ficha-titulo" className="atleta__rotulo">
-            {t.perfil.fichaTitulo}
-          </h2>
-          <dl className="specs">
-            {specs.map((d) => (
-              <div key={d.rotulo} className={d.valor ? "spec" : "spec spec--vazio"}>
-                <dt>{d.rotulo}</dt>
-                <dd>{d.valor || t.perfil.naoCompartilhado}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+      {/* Vídeos: faixa larga logo abaixo da foto e dos números (sem vídeos, mostra o aviso da galeria) */}
+      <section id="videos" className="secao atleta__videos" aria-labelledby="videos-titulo">
+        <FundoEsportivo tipo="raias" />
+        <div className="container">
+          <Revelar>
+            <p className="eyebrow">{t.perfil.videosEyebrow}</p>
+            <h2 id="videos-titulo" className="titulo-secao">
+              <Destaque a={t.perfil.videosA} b={t.perfil.videosB} />
+            </h2>
+          </Revelar>
+          <GaleriaVideos videos={atleta.videos} />
+        </div>
       </section>
 
       {atleta.conquistas.length > 0 && (
@@ -204,22 +193,6 @@ export default async function PerfilAtletaPage({ params }: Props) {
           </Revelar>
         </div>
       </section>
-
-      {/* Vídeos */}
-      {atleta.videos.length > 0 && (
-      <section id="videos" className="secao" aria-labelledby="videos-titulo">
-        <FundoEsportivo tipo="raias" />
-        <div className="container">
-          <Revelar>
-            <p className="eyebrow">{t.perfil.videosEyebrow}</p>
-            <h2 id="videos-titulo" className="titulo-secao">
-              <Destaque a={t.perfil.videosA} b={t.perfil.videosB} />
-            </h2>
-          </Revelar>
-          <GaleriaVideos videos={atleta.videos} />
-        </div>
-      </section>
-      )}
     </>
   );
 }

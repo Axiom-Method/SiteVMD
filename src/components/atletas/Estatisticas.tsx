@@ -42,10 +42,17 @@ export function NumerosTemporada({ estatisticas }: { estatisticas: readonly Esta
   return (
     <dl className="numeros">
       {estatisticas.map((e) => (
-        <div key={e.rotulo} className="numero holofote">
+        <div key={e.rotulo} className={e.valor === null ? "numero numero--vazio holofote" : "numero holofote"}>
           <dt>{rotuloEstatistica(t, idioma, e)}</dt>
           <dd>
-            <Contador valor={e.valor} />
+            {e.valor === null ? (
+              <>
+                <span aria-hidden="true">—</span>
+                <span className="sr-only">{t.perfil.naoCompartilhado}</span>
+              </>
+            ) : (
+              <Contador valor={e.valor} />
+            )}
           </dd>
         </div>
       ))}
