@@ -1026,6 +1026,86 @@ body::after {
 .cadastro__enviar { display: grid; justify-items: start; gap: .7rem; margin-top: 1.75rem; }
 .cadastro__sucesso { display: grid; justify-items: center; gap: 1rem; text-align: center; }
 .cadastro__sucesso { scroll-margin-top: 7rem; }
+
+/* ===== Fundo do cadastro (FundoCadastro.tsx) =====
+   Holofote atrás do formulário, feixe de luz ocasional, grão e vinheta.
+   Todas as animações usam só transform/opacity (rodam na placa de vídeo, sem redesenhar). */
+.secao--cadastro { background: #000; } /* preto puro: o laranja ganha contraste máximo */
+.secao.secao--cadastro::before { content: none; } /* sem a malha genérica das seções: este fundo tem composição própria */
+/* Na página de cadastro a barra de navegação acompanha o fundo preto: mesma transparência do painel,
+   mantendo o desfoque e o fio laranja da base. Escopo por :has para não mudar o cabeçalho nas outras páginas */
+body:has(.secao--cadastro) .header { background: rgba(0, 0, 0, .18); border-bottom-color: rgba(242, 240, 239, .06); }
+.fundo-cadastro { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: paint; }
+/* Grão de filme e vinheta por cima das luzes */
+.fundo-cadastro::before { content: ""; position: absolute; inset: 0; z-index: 3; background: url("/texturas/grao.svg"); opacity: .05; mix-blend-mode: overlay; }
+/* Vinheta + sombra no canto do título, para o texto da esquerda continuar legível sobre a tinta */
+.fundo-cadastro::after {
+  content: ""; position: absolute; inset: 0; z-index: 3;
+  background:
+    radial-gradient(ellipse 120% 95% at 55% 35%, transparent 50%, rgba(0, 0, 0, .55) 100%);
+}
+
+.fundo-cadastro__luz { position: absolute; aspect-ratio: 1; border-radius: 50%; will-change: transform, opacity; }
+/* Ponto focal: o formulário */
+.fundo-cadastro__luz--form {
+  width: min(1150px, 90vw); right: -16%; top: -22%;
+  background: radial-gradient(closest-side, rgba(232, 85, 15, .36), rgba(232, 85, 15, .12) 50%, transparent);
+  animation: luz-respira 16s ease-in-out infinite alternate;
+}
+/* Feixe de luz: cruza a cena na diagonal e some; fica parado (invisível) o resto do ciclo */
+.fundo-cadastro__feixe {
+  position: absolute; z-index: 2; top: -30%; left: 0; width: 34%; height: 170%; opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 214, 180, .045) 40%, rgba(234, 131, 38, .12) 50%, rgba(255, 214, 180, .045) 60%, transparent);
+  transform: rotate(18deg) translateX(-160%);
+  will-change: transform, opacity;
+  animation: feixe 12s cubic-bezier(.45, 0, .2, 1) 1.5s infinite;
+}
+@keyframes feixe {
+  0% { transform: rotate(18deg) translateX(-160%); opacity: 0; }
+  8% { opacity: 1; }
+  40% { opacity: 1; }
+  48%, 100% { transform: rotate(18deg) translateX(360%); opacity: 0; }
+}
+
+/* Formulário como painel de vidro sobre o holofote: transparente o bastante para a luz e o feixe aparecerem
+   por trás. Sem backdrop-filter de propósito: o holofote anima atrás do painel e o desfoque seria recalculado
+   a cada quadro; como a luz já é um degradê suave, a transparência basta para ler como vidro. */
+.secao--cadastro .cadastro__form {
+  background:
+    linear-gradient(160deg, rgba(242, 240, 239, .04), rgba(242, 240, 239, .008) 45%, transparent),
+    rgba(12, 12, 12, .26);
+  /* Luz vinda de cima: borda superior mais clara que os lados e a base */
+  border-color: rgba(242, 240, 239, .16) rgba(242, 240, 239, .09) rgba(242, 240, 239, .06);
+  /* Sombras em camadas, sempre com deslocamento e desfoque: brilho de aresta, contato curto e ambiente longo e leve */
+  box-shadow:
+    inset 0 1px 0 rgba(242, 240, 239, .09),
+    0 1px 2px rgba(0, 0, 0, .3),
+    0 10px 24px -14px rgba(0, 0, 0, .55),
+    0 36px 70px -36px rgba(0, 0, 0, .6);
+}
+/* Campos como poços rebaixados no vidro: semitransparentes, com sombra interna curta vinda de cima */
+.secao--cadastro .campo input, .secao--cadastro .campo select, .secao--cadastro .campo textarea {
+  border-color: rgba(242, 240, 239, .11);
+  background: rgba(0, 0, 0, .22);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .4), inset 0 -1px 0 rgba(242, 240, 239, .03);
+}
+.secao--cadastro .campo input:hover, .secao--cadastro .campo select:hover, .secao--cadastro .campo textarea:hover { border-color: rgba(232, 85, 15, .5); background: rgba(0, 0, 0, .3); }
+.secao--cadastro .campo input:focus, .secao--cadastro .campo select:focus, .secao--cadastro .campo textarea:focus {
+  border-color: var(--laranja); background: rgba(0, 0, 0, .36);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .4), 0 0 0 3px rgba(232, 85, 15, .22);
+}
+/* Placeholder acima de 4.5:1 sobre o poço */
+.secao--cadastro .campo input::placeholder, .secao--cadastro .campo textarea::placeholder { color: rgba(242, 240, 239, .5); }
+/* As opções da lista nativa não herdam a transparência: fundo sólido para não sumirem */
+.secao--cadastro .campo select option { background: #1a1a1a; color: var(--gelo); }
+
+@media (max-width: 900px) {
+  .fundo-cadastro__luz--form { width: 140vw; right: -60%; top: -8%; }
+  .fundo-cadastro__feixe { width: 70%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fundo-cadastro__luz, .fundo-cadastro__feixe { animation: none; }
+}
 .cadastro__sucesso:focus { outline: none; }
 .cadastro__sucesso h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); }
 .cadastro__sucesso p { max-width: 32rem; color: rgba(242, 240, 239, .85); }
