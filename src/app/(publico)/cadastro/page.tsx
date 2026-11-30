@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { FormCadastro } from "@/components/cadastro/FormCadastro";
-import { FundoEsportivo } from "@/components/home/FundoEsportivo";
+import { FundoCadastro } from "@/components/cadastro/FundoCadastro";
 import { Icone, type NomeIcone } from "@/components/ui/Icone";
 import { Destaque } from "@/components/ui/Destaque";
 import { Revelar } from "@/components/ui/Revelar";
@@ -18,8 +18,8 @@ const ICONES: readonly NomeIcone[] = ["perfil", "conversa", "alvo"];
 export default async function CadastroPage() {
   const { t } = await obterTextos();
   return (
-    <section className="secao" aria-labelledby="cadastro-titulo">
-      <FundoEsportivo tipo="campo" />
+    <section className="secao secao--cadastro" aria-labelledby="cadastro-titulo">
+      <FundoCadastro />
       <div className="container cadastro">
         <Revelar className="cadastro__intro">
           <p className="eyebrow">{t.cadastro.eyebrow}</p>
