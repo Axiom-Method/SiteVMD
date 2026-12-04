@@ -1235,3 +1235,25 @@ body:has(.secao--cadastro) .header { background: rgba(0, 0, 0, .18); border-bott
 .admin-foto__info { font-size: .78rem; opacity: .7; }
 .admin-foto__acoes { display: flex; flex-wrap: wrap; gap: .4rem; }
 .admin-novo[open] summary { margin-bottom: .9rem; }
+
+/* ===== Cursor brilhante (CursorBrilho.tsx) =====
+   Luz laranja que segue o mouse + rastro de bolinhas de luz em fila (só em movimento). Não bloqueia cliques;
+   aparece só depois do primeiro movimento. --t vai de 0 (bolinha da frente) a 1 (ponta do rastro). */
+.cursor-brilho { position: fixed; inset: 0; z-index: 9999; pointer-events: none; opacity: 0; transition: opacity .4s ease; }
+.cursor-brilho--ativo .cursor-brilho { opacity: 1; }
+.cursor-brilho > span { position: fixed; top: 0; left: 0; border-radius: 50%; mix-blend-mode: screen; will-change: transform; }
+.cursor-brilho__luz {
+  width: 240px; height: 240px; margin: -120px 0 0 -120px;
+  /* Miolo mais forte no lugar de uma bolinha no cursor */
+  background: radial-gradient(closest-side, rgba(255, 170, 110, .4), rgba(234, 131, 38, .2) 25%, rgba(232, 85, 15, .07) 60%, transparent);
+}
+.cursor-brilho__bolinha {
+  --d: calc(26px - var(--t) * 16px);
+  width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
+  background: radial-gradient(closest-side, rgba(255, 190, 140, .6), rgba(234, 131, 38, .4) 45%, rgba(232, 85, 15, 0));
+  opacity: 0; transition: opacity .45s ease;
+}
+/* A primeira bolinha (grudada no cursor) não aparece: o miolo da luz ocupa esse lugar */
+.cursor-brilho__bolinha:nth-child(2) { display: none; }
+/* Rastro visível só em movimento, mais apagado na ponta */
+.cursor-brilho--andando .cursor-brilho__bolinha { opacity: calc(.35 - var(--t) * .25); transition-duration: .12s; }
