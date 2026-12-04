@@ -31,8 +31,8 @@ O Worker fica com cerca de **3,1 MB compactado**, acima do limite de 3 MB do pla
    ```
    npm run deploy
    ```
-   O site fica em `https://vmd-site.<sua-conta>.workers.dev`.
-5. Domínio: no painel da Cloudflare, *Workers & Pages → vmd-site → Settings → Domains & Routes →
+   O site fica em `https://sitevmd.<sua-conta>.workers.dev`.
+5. Domínio: no painel da Cloudflare, *Workers & Pages → sitevmd → Settings → Domains & Routes →
    Add → Custom domain* e informar o domínio (o DNS já está na Cloudflare).
 6. Imagens: o `next/image` usa o Cloudflare Images pelo binding `IMAGES` (`wrangler.jsonc`).
    A cota grátis é de 5.000 transformações únicas por mês; passando disso é cobrado.
