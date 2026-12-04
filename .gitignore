@@ -9,3 +9,9 @@ out/
 coverage/
 __pycache__/
 *.pyc
+
+# Cloudflare (OpenNext / wrangler)
+.open-next/
+.wrangler/
+.dev.vars
+cloudflare-env.d.ts

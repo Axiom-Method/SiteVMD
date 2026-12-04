@@ -27,7 +27,7 @@ export const pt = {
     paginaInicial: "{nome} - página inicial",
     abrirMenu: "Abrir menu",
     fecharMenu: "Fechar menu",
-    cta: "Quero ser VMD",
+    cta: "Quero ser time VMD",
     pularConteudo: "Ir para o conteúdo",
   },
 
@@ -50,7 +50,7 @@ export const pt = {
     // As duas últimas linhas ficam em destaque (laranja)
     linhas: ["Transformamos", "presença digital em", "posicionamento", "profissional"],
     lead: "Assessoria especializada no fortalecimento da imagem, posicionamento e valorização de atletas.",
-    cta: "Quero ser VMD",
+    cta: "Quero ser time VMD",
     conhecerAtletas: "Conhecer os atletas",
     posterSobre: "Seu jogo",
     posterSelo: "Temp. 26",
@@ -298,8 +298,8 @@ export const pt = {
 
   cadastro: {
     metaTitulo: "Cadastro de atleta",
-    metaDescricao: "Quero ser VMD: cadastre o atleta e receba um orçamento personalizado de assessoria e marketing esportivo.",
-    eyebrow: "Quero ser VMD",
+    metaDescricao: "Quero ser time VMD: cadastre o atleta e receba um orçamento personalizado de assessoria e marketing esportivo.",
+    eyebrow: "Quero ser time VMD",
     tituloA: "Cadastre o",
     tituloB: "atleta",
     subtitulo: "Conte quem é o atleta e o que ele procura. A partir daqui, a VMD monta um orçamento sob medida.",
