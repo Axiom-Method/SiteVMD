@@ -1,0 +1,16 @@
+// Worker do site na Cloudflare (gerado pelo OpenNext: npm run deploy). Passo a passo em docs/deploy-cloudflare.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vmd-site",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  // nodejs_compat: Buffer, node:crypto (senhas), etc.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // Precisa ter o mesmo nome do Worker (cache/revalidação do OpenNext)
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "vmd-site" }],
+  // Otimização do next/image pelo Cloudflare Images
+  "images": { "binding": "IMAGES" },
+  "observability": { "enabled": true }
+  // Segredos (não ficam aqui): npx wrangler secret put DATABASE_URL  ·  APP_URL e os demais em docs/deploy-cloudflare.md
+}

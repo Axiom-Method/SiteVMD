@@ -5,7 +5,8 @@
 // Atletas e fotos ficam no banco (editados no painel); sem banco, o site usa a lista de src/constants.
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"] // Cloudflare: conecta no Neon pelo adaptador (src/lib/db.ts)
 }
 
 datasource db {

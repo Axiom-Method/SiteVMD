@@ -7,7 +7,7 @@ import { enviarImagem } from "@/app/(admin)/admin/atletas/acoes";
 /**
  * Envio de fotos do atleta. As fotos de câmera chegam a 18 MB: antes de enviar, o navegador
  * reduz cada uma para no máximo 2000 px (JPEG), o que também descarta os metadados.
- * O servidor confere o arquivo de novo e converte para WebP (lib/imagem-processor.ts).
+ * O servidor confere o arquivo de novo e tira qualquer metadado que sobrar (lib/imagem-processor.ts).
  * Os arquivos vão um por vez, para cada envio ficar pequeno e o progresso aparecer na lista.
  */
 
