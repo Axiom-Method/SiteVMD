@@ -20,7 +20,7 @@ export const es: Dicionario = {
     paginaInicial: "{nome} - página de inicio",
     abrirMenu: "Abrir menú",
     fecharMenu: "Cerrar menú",
-    cta: "Quiero ser VMD",
+    cta: "Quiero ser equipo VMD",
     pularConteudo: "Ir al contenido",
   },
 
@@ -42,7 +42,7 @@ export const es: Dicionario = {
     eyebrow: "Representación y Marketing Deportivo",
     linhas: ["Transformamos", "la presencia digital en", "posicionamiento", "profesional"],
     lead: "Asesoría especializada en fortalecer la imagen, el posicionamiento y el valor de los atletas.",
-    cta: "Quiero ser VMD",
+    cta: "Quiero ser equipo VMD",
     conhecerAtletas: "Conocer a los atletas",
     posterSobre: "Tu juego",
     posterSelo: "Temp. 26",
@@ -288,8 +288,8 @@ export const es: Dicionario = {
 
   cadastro: {
     metaTitulo: "Registro de atleta",
-    metaDescricao: "Quiero ser VMD: registra al atleta y recibe un presupuesto personalizado de asesoría y marketing deportivo.",
-    eyebrow: "Quiero ser VMD",
+    metaDescricao: "Quiero ser equipo VMD: registra al atleta y recibe un presupuesto personalizado de asesoría y marketing deportivo.",
+    eyebrow: "Quiero ser equipo VMD",
     tituloA: "Registra al",
     tituloB: "atleta",
     subtitulo: "Cuéntanos quién es el atleta y qué busca. A partir de aquí, VMD prepara un presupuesto a medida.",
