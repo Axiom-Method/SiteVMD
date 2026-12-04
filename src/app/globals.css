@@ -990,15 +990,19 @@ body::after {
 .campo input::placeholder, .campo textarea::placeholder, .busca-atletas__campo input::placeholder { color: rgba(242, 240, 239, .38); }
 
 /* ===================== Cadastro ===================== */
-.cadastro { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+.cadastro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
 .cadastro__intro { position: sticky; top: 6.5rem; }
-.cadastro__passos { display: grid; gap: 1rem; margin-top: 2rem; }
+/* O texto ocupa a metade dele da tela: título, texto e passos maiores */
+.cadastro__intro .titulo-secao { font-size: clamp(2.4rem, 6vw, 4.6rem); line-height: 1.02; }
+.cadastro__intro .subtitulo { font-size: clamp(1.05rem, 1.5vw, 1.25rem); }
+.cadastro__passos { display: grid; gap: 2.2rem; margin-top: 6.25rem; }
 .cadastro__passos li { display: flex; align-items: center; gap: 1rem; }
-.cadastro__passos strong { display: block; font-family: var(--fonte-titulo); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
-.cadastro__passos li span:last-child > span { display: block; font-size: .92rem; color: rgba(242, 240, 239, .7); }
+.cadastro__passos strong { display: block; font-family: var(--fonte-titulo); font-size: 1.1rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.cadastro__passos li span:last-child > span { display: block; font-size: 1rem; color: rgba(242, 240, 239, .7); }
 @media (max-width: 900px) {
   .cadastro { grid-template-columns: 1fr; }
   .cadastro__intro { position: static; }
+  .cadastro__passos { margin-top: 2.5rem; }
 }
 .cadastro__form, .cadastro__sucesso { padding: clamp(1.4rem, 3.5vw, 2.25rem); border: 1px solid var(--borda); border-radius: calc(var(--raio) + 4px); background: var(--superficie); box-shadow: var(--brilho-topo), var(--sombra-card); }
 .cadastro__form fieldset { margin: 0 0 1.75rem; padding: 0; border: 0; min-width: 0; }
