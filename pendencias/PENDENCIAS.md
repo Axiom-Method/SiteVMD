@@ -33,10 +33,52 @@ O `tsx` não lê o `.env`. No `package.json`:
 `"admin:criar": "tsx --env-file=.env scripts/criar-admin.ts"`
 
 ## 4. Desempenho e deploy
+- **Decidido: tudo na Cloudflare** (site no Worker, domínio, DNS e R2). O `sharp` e o adaptador do Neon já foram resolvidos (`docs/deploy-cloudflare.md`).
+  - Vercel descartada: o plano grátis não permite uso comercial e o Pro custa US$ 20/mês por pessoa.
+  - HostGator descartada: a hospedagem compartilhada não roda Node; a VPS sai mais cara e exige cuidar do servidor.
 - Deixar as páginas de atletas e notícias em cache (`revalidate`) e regerar só quando o ADM salvar (`revalidatePath`). Isso evita esperar o Neon acordar.
-- Deploy na Vercel; na Cloudflare ficam domínio, DNS e R2.
-- Se um dia for tudo para a Cloudflare, resolver antes:
-  - O `sharp` não roda na Cloudflare.
-  - O Prisma precisa do adaptador do Neon.
-  - O servidor tem limite de ~3 MB no plano grátis.
+- Ligar o Smart Placement no `wrangler.jsonc` (`"placement": { "mode": "smart" }`): o Worker roda perto do Neon e as consultas ficam mais rápidas.
 - Usar um banco separado no Neon para produção.
+- Apagar o `middleware.ts` da raiz (só tem um TODO; o que vale é o `src/middleware.ts`).
+- CI (`.github/workflows/ci.yml`) só tem TODO: lint, testes e, se quiserem, deploy automático com `CLOUDFLARE_API_TOKEN`.
+
+## 5. Reduzir o Worker para caber no plano grátis (3 MB)
+Medido em 04/12/2026 (`wrangler deploy --dry-run`): **3.151 KiB compactado**, acima do limite de 3 MB.
+
+| Parte | Compactado |
+|---|---|
+| Código do servidor (Next + React + páginas + Prisma JS) | ~1.740 KB |
+| Motor do Prisma (`query_engine_bg.wasm`) | ~885 KB |
+| Imagens de prévia geradas na hora (`next/og`: resvg, yoga, satori, fonte) | ~650 KB |
+
+**Fazer: trocar as imagens de prévia dinâmicas por fixas** (resultado esperado: ~2,5 MB, com ~500 KB de folga).
+- Apagar `src/app/opengraph-image.tsx` e `src/app/(publico)/atletas/[slug]/opengraph-image.tsx` (são eles que puxam o `next/og`).
+- Criar `public/images/og-vmd.png` (1200×630) com o visual atual (gerar uma vez com o site local e salvar).
+- `src/app/layout.tsx`: `openGraph.images` aponta para `/images/og-vmd.png`.
+- Perfil do atleta (`generateMetadata`): usar o campo `foto` do atleta; sem foto, a imagem fixa.
+- Notícia: trocar `/opengraph-image` pela imagem fixa (ou a capa, quando as notícias forem para o banco).
+- Depois: medir de novo e tirar a exigência do plano pago de `docs/deploy-cloudflare.md`.
+
+O que muda para o público: só a prévia ao compartilhar o link. A do site fica num idioma só; a do atleta vira a foto dele (sem os números). O resto do site não muda.
+
+Se o Worker passar de 3 MB de novo:
+- Testar o Prisma sem o motor em Rust (`engineType = "client"`), mais leve. Não medido.
+- Ou o Workers Paid (US$ 5/mês, até 10 MB).
+- Card do atleta de volta: gerar o PNG quando o ADM salvar e guardar no R2 (a biblioteca pesada não fica no Worker).
+
+## 6. Fotos dos atletas no R2
+Hoje as fotos ficam no banco (tabela `Imagem`, campo `dados`) e saem por `/api/imagens/[id]`. Não pesam no Worker, mas:
+- Ocupam o espaço do Neon (o plano grátis é pequeno).
+- Cada foto sem cache roda o Worker e consulta o Neon (que pode estar dormindo).
+
+Fazer junto com os vídeos (item 1), na mesma estrutura:
+- Bucket no R2 com subdomínio próprio (ex.: `midia.<dominio>`) e binding no `wrangler.jsonc`.
+- Envio pelo painel: o servidor confere a foto como hoje e grava no R2.
+- Tabela `Imagem`: trocar `dados` por `chave` (migração). O site monta o endereço do R2 em vez de `/api/imagens/[id]`.
+- Script para copiar as fotos já existentes do banco para o R2.
+- Liberar o domínio do R2 na CSP (`src/security/headers.ts`).
+
+Limites do R2 (conferir em cloudflare.com/plans/developer-platform):
+- Grátis por mês: 10 GB, 1 milhão de gravações, 10 milhões de leituras, saída ilimitada.
+- Acima: US$ 0,015 por GB por mês.
+- Exige cartão cadastrado, mesmo no plano grátis.
