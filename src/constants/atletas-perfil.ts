@@ -6,8 +6,9 @@
  * data de nascimento, documentos, endereço nem contato. O contato é sempre intermediado pela VMD.
  * Campo sem valor aparece no perfil como "não compartilhado".
  */
-import { VIDEO_SEMANA, VIDEOS_DESTAQUE, type VideoDestaque } from "@/constants/noticias";
+import type { VideoDestaque } from "@/constants/noticias";
 import { buscarAtleta, listarAtletas, type DadosAtleta } from "@/services/atleta.service";
+import { videosDoAtleta } from "@/services/video.service";
 
 /** Um número do perfil. `traducoes` vem dos campos cadastrados no painel admin (sem ela, usa o dicionário). */
 /** valor null: o número está configurado para o esporte, mas ainda não foi preenchido para o atleta */
@@ -21,20 +22,18 @@ export type PerfilAtleta = DadosAtleta & {
   videos: readonly VideoDestaque[];
 };
 
-const videosDe = (slug: string) =>
-  [VIDEO_SEMANA, ...VIDEOS_DESTAQUE].filter((v) => v.atletaSlug === slug);
-
 const comExtras = (a: DadosAtleta): PerfilAtleta => ({
   ...a,
   temporada: String(new Date().getFullYear()),
   estatisticas: [],
   conquistas: [],
-  videos: videosDe(a.slug),
+  // A lista de atletas não mostra vídeos; o perfil (buscarPerfil) busca os do atleta
+  videos: [],
 });
 
 export async function buscarPerfil(slug: string, opcoes?: { incluirOcultos?: boolean }): Promise<PerfilAtleta | undefined> {
   const atleta = await buscarAtleta(slug, opcoes);
-  return atleta && comExtras(atleta);
+  return atleta && { ...comExtras(atleta), videos: await videosDoAtleta(atleta.slug) };
 }
 
 export async function listarPerfis(opcoes?: { incluirOcultos?: boolean }): Promise<PerfilAtleta[]> {

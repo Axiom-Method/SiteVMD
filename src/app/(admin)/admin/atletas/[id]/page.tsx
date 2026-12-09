@@ -11,6 +11,7 @@ import { excluirImagem, usarComoFoto } from "../acoes";
 import { ConfirmarExclusao } from "@/components/admin/ConfirmarExclusao";
 import { EnvioImagens } from "@/components/admin/atletas/EnvioImagens";
 import { FormEditarAtleta } from "@/components/admin/atletas/FormEditarAtleta";
+import { SecaoVideos } from "@/components/admin/videos/SecaoVideos";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -67,6 +68,7 @@ export default async function AdminAtleta({ params, searchParams }: Props) {
       <nav className="admin-indice" aria-label="Partes da página">
         <a href="#dados">Dados</a>
         <a href="#fotos">Fotos</a>
+        <a href="#videos">Vídeos</a>
         <a href="#numeros">Números</a>
       </nav>
 
@@ -121,6 +123,8 @@ export default async function AdminAtleta({ params, searchParams }: Props) {
         </ul>
         {!fotoInicial && imagens.length === 0 && <p className="vazio">Nenhuma foto ainda.</p>}
       </section>
+
+      <SecaoVideos atletaSlug={atleta.slug} voltar={`/admin/atletas/${atleta.slug}`} />
 
       <h2 id="numeros" className="admin__subtitulo">Números</h2>
 

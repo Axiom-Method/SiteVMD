@@ -3,7 +3,16 @@
 Tudo aqui foi combinado e adiado. Fazer numa branch nova, explicando antes de alterar.
 Sem Docker no PC: testar com `npm run dev` + banco do Neon.
 
-## 1. Vídeos e notícias no painel ADM
+## 1. ~~Vídeos e notícias no painel ADM~~ (feito)
+Como ficou (diferente do plano abaixo):
+- Notícia em texto puro (linha em branco = parágrafo), sem HTML: não precisa de `sanitize-html`. Sem imagem de capa ainda.
+- O arquivo de vídeo passa pelo Worker (`/api/admin/videos`) em fluxo até o R2, em vez de URL assinada: o Worker
+  aceita até 100 MB por envio e o limite é 50 MB, e assim não precisa de chaves S3 nem de biblioteca nova.
+- Vídeo toca por `/api/videos/<id>` (com Range), no mesmo domínio: a CSP não mudou.
+- A duração (45 s) é medida no navegador; o servidor confere o tamanho e o valor informado.
+- Uso do R2 aparece no início do painel; a partir de 95% o envio de arquivo fica bloqueado.
+
+Plano original:
 Hoje são páginas "em construção": `/admin/noticias`, `/admin/noticias/nova`, `/admin/noticias/[id]`, `/admin/atletas/[id]/videos`.
 
 - **Tabela `Noticia`:** id, slug (único), titulo, resumo, conteudo (HTML limpo com `sanitize-html.ts`), capa, status (RASCUNHO/PUBLICADO), publicadaEm, atletaSlug (opcional), autorId, criadoEm, atualizadoEm.
@@ -38,7 +47,10 @@ O `tsx` não lê o `.env`. No `package.json`:
 - **Decidido: tudo na Cloudflare** (site no Worker, domínio, DNS e R2). O `sharp` e o adaptador do Neon já foram resolvidos (`docs/deploy-cloudflare.md`).
   - Vercel descartada: o plano grátis não permite uso comercial e o Pro custa US$ 20/mês por pessoa.
   - HostGator descartada: a hospedagem compartilhada não roda Node; a VPS sai mais cara e exige cuidar do servidor.
-- Deixar as páginas de atletas e notícias em cache (`revalidate`) e regerar só quando o ADM salvar (`revalidatePath`). Isso evita esperar o Neon acordar.
+- Cache das páginas: **adiado**. O layout raiz chama `connection()` para a CSP com nonce, então toda página é dinâmica
+  e `revalidate` não tem efeito. Para cachear seria preciso trocar a CSP com nonce por hashes, ou cachear as consultas
+  (`unstable_cache`) com o cache incremental do OpenNext ligado (R2 + tag cache). Custo atual: algumas centenas de ms
+  na primeira visita depois de o Neon dormir.
 - Ligar o Smart Placement no `wrangler.jsonc` (`"placement": { "mode": "smart" }`): o Worker roda perto do Neon e as consultas ficam mais rápidas.
 - Usar um banco separado no Neon para produção.
 - Apagar o `middleware.ts` da raiz (só tem um TODO; o que vale é o `src/middleware.ts`).

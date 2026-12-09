@@ -60,7 +60,9 @@ banco de 0,25 CU acordado 1 hora = 0,25 CU-hora. O Free dá 100 CU-horas por mê
 
 ## Vídeos
 - Padrão: **link do YouTube** (não listado), que não ocupa espaço.
-- Arquivo: **até 45 s e até 50 MB**, enviado direto ao R2. Com 10 GB cabem pelo menos ~200 clipes.
+- Arquivo: **até 45 s e até 50 MB**, enviado pelo painel (`/api/admin/videos`) em fluxo para o R2 (`videos/<id>`) e tocado
+  por `/api/videos/<id>`. Com 10 GB cabem pelo menos ~200 clipes.
+- O início do painel mostra o uso do R2 (fotos + vídeos). 80%: aviso; 95%: envio de arquivo bloqueado. Só o ADM vê.
 
 ## Plano B: Cloudflare D1 no lugar do Neon
 Conferido em 08/12/2026 ([limites](https://developers.cloudflare.com/d1/platform/limits/) · [preços](https://developers.cloudflare.com/d1/platform/pricing/) · [importar/exportar](https://developers.cloudflare.com/d1/best-practices/import-export-data/) · [docs](https://developers.cloudflare.com/d1/)).

@@ -1,6 +1,6 @@
 /**
- * MOCK temporário da página de notícias.
- * Substituir por video.service.ts e noticia.service.ts (somente itens com status PUBLICADO).
+ * Notícias e vídeos de EXEMPLO, usados quando o site roda sem banco.
+ * Com banco, os dados vêm de services/video.service.ts e services/noticia.service.ts.
  */
 /** Tipos de vídeo; o texto de cada um fica em t.videos.tipos (i18n/dicionarios). */
 export const TIPOS_DESTAQUE = ["gol", "lance", "melhores-momentos"] as const;
@@ -18,9 +18,9 @@ export type VideoDestaque = {
   data: string;
   duracao: string;
   thumb?: string;
-  /** Onde o vídeo está hospedado (só players permitidos na CSP; ver security/video-url.ts). */
-  provedor?: "youtube" | "vimeo";
-  /** ID do vídeo no provedor. Sem ID, o player mostra "vídeo em breve". */
+  /** Onde o vídeo está: YouTube/Vimeo (players liberados na CSP; ver security/video-url.ts) ou arquivo no R2. */
+  provedor?: "youtube" | "vimeo" | "arquivo";
+  /** ID no provedor (arquivo: id do vídeo, tocado por /api/videos/<id>). Sem ID, o player mostra "vídeo em breve". */
   videoId?: string;
 };
 

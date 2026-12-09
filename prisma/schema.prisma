@@ -1,7 +1,7 @@
 // Banco do site (PostgreSQL). A URL fica em DATABASE_URL no .env (nunca no código).
 // Comandos: npm run db:migrar (desenvolvimento) · npm run db:aplicar (produção) · npm run db:seed
 //
-// TODO (próximas etapas): VideoAtleta, Plano, Assinatura, Noticia, MidiaNoticia.
+// TODO (próximas etapas): Plano, Assinatura.
 // Atletas e fotos ficam no banco (editados no painel); sem banco, o site usa a lista de src/constants.
 
 generator client {
@@ -118,6 +118,7 @@ model Atleta {
   criadoEm      DateTime @default(now())
   atualizadoEm  DateTime @updatedAt
   imagens       Imagem[]
+  videos        Video[]
 
   @@index([ordem])
 }
@@ -137,4 +138,49 @@ model Imagem {
   criadoEm   DateTime @default(now())
 
   @@index([atletaSlug])
+}
+
+/// Notícia do site. O texto é puro (sem HTML): cada linha em branco separa um parágrafo.
+model Noticia {
+  id           String    @id @default(cuid())
+  /// Endereço (/noticias/<slug>); não muda depois de criado
+  slug         String    @unique
+  titulo       String
+  conteudo     String
+  /// Fora do site público enquanto estiver false
+  publicada    Boolean   @default(false)
+  /// Data exibida na notícia (preenchida ao publicar pela primeira vez)
+  publicadaEm  DateTime?
+  autorId      String?
+  criadoEm     DateTime  @default(now())
+  atualizadoEm DateTime  @updatedAt
+  videos       Video[]
+
+  @@index([publicada, publicadaEm])
+}
+
+/// Vídeo de um atleta e/ou de uma notícia: link do YouTube/Vimeo (padrão) ou arquivo no R2.
+model Video {
+  id         String   @id @default(cuid())
+  titulo     String
+  /// "gol" | "lance" | "melhores-momentos" (TIPOS_DESTAQUE em constants/noticias.ts)
+  tipo       String
+  /// "youtube" | "vimeo" | "arquivo"
+  origem     String
+  /// ID no YouTube/Vimeo; vazio para arquivo (chave videos/<id> no R2, ver src/lib/storage.ts)
+  codigo     String?
+  /// Bytes do arquivo no R2 (0 para link); soma no aviso de limite do painel
+  tamanho    Int      @default(0)
+  duracaoSeg Int?
+  competicao String?
+  /// Data do jogo/lance
+  data       DateTime @default(now())
+  atletaSlug String?
+  atleta     Atleta?  @relation(fields: [atletaSlug], references: [slug], onDelete: Cascade)
+  noticiaId  String?
+  noticia    Noticia? @relation(fields: [noticiaId], references: [id], onDelete: Cascade)
+  criadoEm   DateTime @default(now())
+
+  @@index([atletaSlug])
+  @@index([noticiaId])
 }
