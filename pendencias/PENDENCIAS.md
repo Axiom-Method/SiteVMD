@@ -68,7 +68,12 @@ Se o Worker passar de 3 MB de novo:
 - Ou o Workers Paid (US$ 5/mês, até 10 MB).
 - Card do atleta de volta: gerar o PNG quando o ADM salvar e guardar no R2 (a biblioteca pesada não fica no Worker).
 
-## 6. Fotos dos atletas no R2
+## 6. Fotos dos atletas no R2 (feito em parte)
+Feito: fotos novas vão para o R2 (binding `MIDIA`, `src/lib/storage.ts`) e saem pelo mesmo `/api/imagens/<id>`,
+que procura primeiro no R2 (sem consultar o banco) e depois no banco (fotos antigas). Sem domínio público do bucket e sem mudar a CSP.
+Falta: script para copiar as fotos antigas do banco para o R2 e esvaziar `dados` (libera espaço no Neon).
+
+Plano original:
 Hoje as fotos ficam no banco (tabela `Imagem`, campo `dados`) e saem por `/api/imagens/[id]`. Não pesam no Worker, mas:
 - Ocupam o espaço do Neon (o plano grátis é pequeno).
 - Cada foto sem cache roda o Worker e consulta o Neon (que pode estar dormindo).

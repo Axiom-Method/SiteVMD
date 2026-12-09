@@ -129,7 +129,8 @@ model Imagem {
   atletaSlug String?
   atleta     Atleta?  @relation(fields: [atletaSlug], references: [slug], onDelete: Cascade)
   tipo       String   @default("image/webp")
-  dados      Bytes
+  /// Conteúdo da imagem; vazio quando o arquivo está no R2 (chave imagens/<id>, ver src/lib/storage.ts)
+  dados      Bytes?
   largura    Int
   altura     Int
   tamanho    Int

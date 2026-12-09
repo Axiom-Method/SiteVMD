@@ -11,6 +11,8 @@
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "sitevmd" }],
   // Otimização do next/image pelo Cloudflare Images
   "images": { "binding": "IMAGES" },
+  // Fotos (e depois vídeos) enviadas pelo painel. Criar antes do 1º deploy: npx wrangler r2 bucket create sitevmd-midia
+  "r2_buckets": [{ "binding": "MIDIA", "bucket_name": "sitevmd-midia" }],
   "observability": { "enabled": true }
   // Segredos (não ficam aqui): npx wrangler secret put DATABASE_URL  ·  APP_URL e os demais em docs/deploy-cloudflare.md
 }
