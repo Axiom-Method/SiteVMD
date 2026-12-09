@@ -52,7 +52,8 @@ async function main() {
   const admin = await db.admin.upsert({
     where: { email },
     create: { email, nome, senhaHash },
-    update: { nome, senhaHash, tentativasFalhas: 0, bloqueadoAte: null, ativo: true },
+    // Também desliga o segundo fator: é o caminho de volta para quem perdeu o celular
+    update: { nome, senhaHash, tentativasFalhas: 0, bloqueadoAte: null, ativo: true, totpSegredo: null, totpPendente: null, totpUltimoPasso: null },
   });
   // Senha nova derruba as sessões antigas
   await db.sessao.deleteMany({ where: { adminId: admin.id } });

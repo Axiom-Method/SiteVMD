@@ -13,6 +13,8 @@ const ACOES: Record<string, string> = {
   "campo.alterado": "Alterou um número",
   "campo.excluido": "Removeu um número",
   "admin.senha_definida": "Senha de admin definida",
+  "admin.2fa_ativado": "Ativou a verificação em duas etapas",
+  "admin.2fa_desativado": "Desativou a verificação em duas etapas",
   "noticia.criada": "Criou uma notícia",
   "noticia.alterada": "Alterou uma notícia",
   "noticia.excluida": "Excluiu uma notícia",
@@ -26,16 +28,23 @@ const dataHora = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyl
 
 export default async function PainelInicio() {
   const admin = await obterAdmin();
-  const [campos, noticias, uso, logs] = await Promise.all([
+  const [campos, noticias, uso, logs, conta] = await Promise.all([
     db.campoEstatistica.count(),
     db.noticia.count(),
     usoMidia(),
     db.logAuditoria.findMany({ orderBy: { criadoEm: "desc" }, take: 8, include: { admin: { select: { nome: true } } } }),
+    db.admin.findUnique({ where: { id: admin!.id }, select: { totpSegredo: true } }),
   ]);
 
   return (
     <>
       <h1 className="admin__titulo">Olá, {admin?.nome}</h1>
+      {!conta?.totpSegredo && (
+        <p className="admin-aviso admin-aviso--erro">
+          Sua conta entra só com a senha. <Link href="/admin/conta">Ative a verificação em duas etapas</Link> (código do celular)
+          para proteger o painel.
+        </p>
+      )}
       <div className="admin-cards">
         <Link href="/admin/atletas" className="admin-card">
           <strong>{(await listarPerfis({ incluirOcultos: true })).length}</strong>

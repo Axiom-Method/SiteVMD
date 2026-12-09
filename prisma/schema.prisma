@@ -26,6 +26,12 @@ model Admin {
   tentativasFalhas Int            @default(0)
   bloqueadoAte     DateTime?
   ultimoLogin      DateTime?
+  /// Segundo fator (app autenticador, ver src/lib/totp.ts). null = desativado
+  totpSegredo      String?
+  /// Chave gerada na tela "Minha conta" que ainda não foi confirmada com um código
+  totpPendente     String?
+  /// Último passo de 30 s aceito: o mesmo código não serve duas vezes
+  totpUltimoPasso  Int?
   criadoEm         DateTime       @default(now())
   sessoes          Sessao[]
   logs             LogAuditoria[]
