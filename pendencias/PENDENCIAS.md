@@ -24,7 +24,7 @@ Hoje são páginas "em construção": `/admin/noticias`, `/admin/noticias/nova`,
   - Direitos de imagem de lances transmitidos na TV.
   - Autorização dos responsáveis para vídeos de menores (`docs/lgpd.md`).
 
-## 2. Esconder o /login do público
+## 2. ~~Esconder o /login do público~~ (feito: `ADMIN_PATH`)
 - Mover o login para um caminho secreto definido em variável de ambiente (ex.: `ADMIN_PATH`).
 - O `/login` passa a mostrar 404.
 - Tirar o `/login` do `robots.txt` (`src/app/robots.ts`): o robots é público e entrega o caminho.
