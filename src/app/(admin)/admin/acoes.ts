@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { irParaLogin } from "@/lib/caminho-login";
 import { buscarPerfil } from "@/constants/atletas-perfil";
 import { obterAdmin, type AdminLogado } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -17,7 +18,7 @@ import { campoEstatisticaSchema, valoresAtletaSchema } from "@/validations/atlet
  */
 async function exigirAdmin(): Promise<AdminLogado> {
   const admin = await obterAdmin();
-  if (!admin) redirect("/login");
+  if (!admin) irParaLogin();
   return admin;
 }
 

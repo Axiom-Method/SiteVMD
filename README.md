@@ -28,6 +28,7 @@ O painel guarda os dados num PostgreSQL. Para ligar:
    ```
    O mesmo comando redefine a senha de um admin que já existe.
 5. Entre em `http://localhost:3000/login`.
+   Com `ADMIN_PATH` no `.env` (ex.: `entrar-vmd-7k2p`), o login fica só em `/entrar-vmd-7k2p` e `/login` dá 404.
 
 No painel:
 

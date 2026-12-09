@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE_SESSAO } from "@/lib/auth-cookie";
+import { caminhoSecreto } from "@/lib/caminho-login";
 import { CABECALHO_IDIOMA, COOKIE_IDIOMA, ehIdioma, IDIOMA_PADRAO, localizar, separarIdioma } from "@/i18n/config";
 import { buildCsp } from "@/security/headers";
 
@@ -12,11 +13,23 @@ export function middleware(request: NextRequest) {
 
   // ----- Painel admin: sem o cookie de sessão nem chega na página -----
   // (é só um filtro rápido; a sessão é validada de verdade no servidor, no layout e em cada ação)
+  const naoEncontrado = () => NextResponse.rewrite(new URL("/404-sem-idioma", request.url));
+
+  // ----- Login em endereço secreto (ADMIN_PATH): /login some e /<segredo> mostra o login -----
+  const segredo = caminhoSecreto();
+  let rota = pathname;
+  if (segredo) {
+    if (/^\/login(\/|$)/.test(pathname)) return naoEncontrado();
+    if (pathname === `/${segredo}`) rota = "/login";
+  }
+
   const temSessao = request.cookies.has(COOKIE_SESSAO);
   if (/^\/api\/admin(\/|$)/.test(pathname) && !temSessao) {
     return NextResponse.json({ erro: "Não autorizado." }, { status: 401 });
   }
   if (/^\/admin(\/|$)/.test(pathname) && !temSessao) {
+    // Com endereço secreto, o painel nem confirma que existe
+    if (segredo) return naoEncontrado();
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = `?proximo=${encodeURIComponent(pathname)}`;
@@ -31,10 +44,8 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(url, 308);
   }
 
-  const { idioma, caminho } = separarIdioma(pathname);
-  if (idioma !== IDIOMA_PADRAO && SEM_IDIOMA.test(caminho)) {
-    return NextResponse.rewrite(new URL("/404-sem-idioma", request.url));
-  }
+  const { idioma, caminho } = separarIdioma(rota);
+  if (idioma !== IDIOMA_PADRAO && SEM_IDIOMA.test(caminho)) return naoEncontrado();
 
   // Sem prefixo, mas o visitante escolheu outro idioma no seletor: leva para a versão dele.
   // Só em navegação de página (buscadores não guardam cookie, então sempre veem o português aqui).
@@ -46,7 +57,7 @@ export function middleware(request: NextRequest) {
     request.headers.get("sec-fetch-dest") === "document" &&
     ehIdioma(preferido) &&
     preferido !== IDIOMA_PADRAO &&
-    !SEM_IDIOMA.test(pathname)
+    !SEM_IDIOMA.test(rota)
   ) {
     const url = request.nextUrl.clone();
     url.pathname = localizar(preferido, pathname);
@@ -67,7 +78,8 @@ export function middleware(request: NextRequest) {
 
   // Com prefixo: reescreve para a rota real (/en/atletas → /atletas), mantendo a URL do visitante
   let response: NextResponse;
-  if (idioma !== IDIOMA_PADRAO) {
+  // (e /<segredo> → /login)
+  if (idioma !== IDIOMA_PADRAO || rota !== pathname) {
     const url = request.nextUrl.clone();
     url.pathname = caminho;
     response = NextResponse.rewrite(url, { request: { headers: requestHeaders } });

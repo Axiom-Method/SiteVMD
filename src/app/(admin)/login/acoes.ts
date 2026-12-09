@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { caminhoSecreto } from "@/lib/caminho-login";
 import { criarSessao, encerrarSessao } from "@/lib/auth";
 import { bancoConfigurado, db } from "@/lib/db";
 import { conferirSenha, HASH_FALSO } from "@/lib/senha";
@@ -56,5 +57,6 @@ export async function entrar(_anterior: EstadoLogin, form: FormData): Promise<Es
 
 export async function sair(): Promise<void> {
   await encerrarSessao();
-  redirect("/login");
+  // Com endereço secreto, volta para o site (o /login não existe)
+  redirect(caminhoSecreto() ? "/" : "/login");
 }

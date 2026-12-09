@@ -24,7 +24,10 @@ abaixo dos 3 MB que eram o limite do plano grátis: o **Workers Free** basta. Li
    ```
    npx wrangler secret put DATABASE_URL
    npx wrangler secret put APP_URL
+   npx wrangler secret put ADMIN_PATH
    ```
+   `ADMIN_PATH` é o endereço secreto do login (ex.: `entrar-vmd-7k2p`): o painel abre em
+   `https://<dominio>/entrar-vmd-7k2p`, e `/login` e `/admin` sem sessão dão 404. Guarde esse endereço com a equipe.
    Os demais do `.env.example` (pagamento, captcha, e-mail) só quando essas partes forem ligadas.
    Variáveis `NEXT_PUBLIC_*` entram no build: precisam estar no `.env` de quem roda o deploy.
 4. Publicar:
