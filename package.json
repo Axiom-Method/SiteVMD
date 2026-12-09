@@ -15,7 +15,7 @@
     "db:migrar": "prisma migrate dev",
     "db:aplicar": "prisma migrate deploy",
     "db:seed": "prisma db seed",
-    "admin:criar": "tsx scripts/criar-admin.ts"
+    "admin:criar": "tsx --env-file-if-exists=.env scripts/criar-admin.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

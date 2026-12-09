@@ -30,7 +30,7 @@ Hoje são páginas "em construção": `/admin/noticias`, `/admin/noticias/nova`,
 - Tirar o `/login` do `robots.txt` (`src/app/robots.ts`): o robots é público e entrega o caminho.
 - Manter: `noindex`, bloqueio após 5 erros e sessão conferida no servidor.
 
-## 3. Corrigir `npm run admin:criar`
+## 3. ~~Corrigir `npm run admin:criar`~~ (feito)
 O `tsx` não lê o `.env`. No `package.json`:
 `"admin:criar": "tsx --env-file=.env scripts/criar-admin.ts"`
 
@@ -44,7 +44,7 @@ O `tsx` não lê o `.env`. No `package.json`:
 - Apagar o `middleware.ts` da raiz (só tem um TODO; o que vale é o `src/middleware.ts`).
 - CI (`.github/workflows/ci.yml`) só tem TODO: lint, testes e, se quiserem, deploy automático com `CLOUDFLARE_API_TOKEN`.
 
-## 5. Reduzir o Worker para caber no plano grátis (3 MB)
+## 5. ~~Reduzir o Worker para caber no plano grátis (3 MB)~~ (feito: 2.393 KiB, PR #15)
 Medido em 04/12/2026 (`wrangler deploy --dry-run`): **3.151 KiB compactado**, acima do limite de 3 MB.
 
 | Parte | Compactado |
