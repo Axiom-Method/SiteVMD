@@ -10,12 +10,13 @@ import { Icone } from "@/components/ui/Icone";
 import { PalavraFundo } from "@/components/ui/PalavraFundo";
 import { Destaque } from "@/components/ui/Destaque";
 import { Revelar } from "@/components/ui/Revelar";
-import { NOTICIAS, VIDEO_SEMANA, VIDEOS_DESTAQUE } from "@/constants/noticias";
 import { linkWhatsApp } from "@/constants/site";
 import { alternativas } from "@/i18n/config";
 import { LinkIdioma } from "@/i18n/cliente";
 import { formatarDataIdioma, preencher } from "@/i18n/formatar";
 import { obterTextos } from "@/i18n/servidor";
+import { listarNoticias } from "@/services/noticia.service";
+import { listarVideosDestaque } from "@/services/video.service";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { idioma, t } = await obterTextos();
@@ -24,8 +25,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function NoticiasPage() {
   const { idioma, t } = await obterTextos();
-  // TODO: trocar pelos services (video.service / noticia.service), apenas itens PUBLICADOS.
-  const destaque = VIDEO_SEMANA;
+  // Só itens publicados (sem banco: os de exemplo). O destaque da semana é o vídeo mais recente.
+  const [videos, noticias] = await Promise.all([listarVideosDestaque(), listarNoticias()]);
+  const [destaque, ...demais] = videos;
 
   return (
     <>
@@ -42,32 +44,34 @@ export default async function NoticiasPage() {
             <p className="subtitulo">{t.noticias.subtitulo}</p>
           </Revelar>
 
-          <Revelar atraso={0.12}>
-            <article className="destaque-semana">
-              <LinkIdioma
-                href={`/atletas/${destaque.atletaSlug}`}
-                className="destaque-semana__midia"
-                tabIndex={-1}
-                aria-label={preencher(t.noticias.assistir, { titulo: destaque.titulo })}
-              >
-                <MidiaThumb imagem={destaque.thumb} play duracao={destaque.duracao} grande />
-              </LinkIdioma>
-              <div className="destaque-semana__info holofote inclina inclina--suave">
-                <span className="selo">{t.noticias.destaqueSemana}</span>
-                <h2 className="destaque-semana__titulo">{destaque.titulo}</h2>
-                <p className="destaque-semana__meta">
-                  {destaque.atleta} · {destaque.competicao} ·{" "}
-                  <time dateTime={destaque.data}>{formatarDataIdioma(destaque.data, idioma)}</time>
-                </p>
-                <ButtonLink href={`/atletas/${destaque.atletaSlug}`} className="btn--sm btn--seta">
-                  {t.noticias.assistirAgora}
-                  <Icone nome="seta" className="btn__seta" />
-                </ButtonLink>
-              </div>
-            </article>
-          </Revelar>
+          {destaque && (
+            <Revelar atraso={0.12}>
+              <article className="destaque-semana">
+                <LinkIdioma
+                  href={`/atletas/${destaque.atletaSlug}`}
+                  className="destaque-semana__midia"
+                  tabIndex={-1}
+                  aria-label={preencher(t.noticias.assistir, { titulo: destaque.titulo })}
+                >
+                  <MidiaThumb imagem={destaque.thumb} play duracao={destaque.duracao} grande />
+                </LinkIdioma>
+                <div className="destaque-semana__info holofote inclina inclina--suave">
+                  <span className="selo">{t.noticias.destaqueSemana}</span>
+                  <h2 className="destaque-semana__titulo">{destaque.titulo}</h2>
+                  <p className="destaque-semana__meta">
+                    {[destaque.atleta, destaque.competicao].filter(Boolean).join(" · ")} ·{" "}
+                    <time dateTime={destaque.data}>{formatarDataIdioma(destaque.data, idioma)}</time>
+                  </p>
+                  <ButtonLink href={`/atletas/${destaque.atletaSlug}`} className="btn--sm btn--seta">
+                    {t.noticias.assistirAgora}
+                    <Icone nome="seta" className="btn__seta" />
+                  </ButtonLink>
+                </div>
+              </article>
+            </Revelar>
+          )}
 
-          <GaleriaDestaques videos={VIDEOS_DESTAQUE} />
+          {demais.length > 0 && <GaleriaDestaques videos={demais} />}
         </div>
       </section>
 
@@ -82,10 +86,10 @@ export default async function NoticiasPage() {
             </h2>
             <p className="subtitulo">{t.noticias.ultimasSubtitulo}</p>
           </Revelar>
-          {NOTICIAS.length === 0 ? (
+          {noticias.length === 0 ? (
             <p className="vazio">{t.noticias.vazio}</p>
           ) : (
-            <CarrosselNoticias noticias={NOTICIAS} />
+            <CarrosselNoticias noticias={noticias} />
           )}
         </div>
       </section>

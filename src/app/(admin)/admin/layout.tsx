@@ -11,6 +11,7 @@ export const metadata: Metadata = { title: { default: "Painel", template: "%s | 
 const MENU = [
   { href: "/admin", rotulo: "Início" },
   { href: "/admin/atletas", rotulo: "Atletas" },
+  { href: "/admin/noticias", rotulo: "Notícias" },
   { href: "/admin/numeros", rotulo: "Números por esporte" },
 ];
 

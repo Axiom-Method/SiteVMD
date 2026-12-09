@@ -971,7 +971,7 @@ body::after {
 .player__fechar:hover { border-color: var(--laranja); background: var(--laranja); color: var(--preto); }
 .player__fechar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .player__quadro { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--raio); border: 1px solid rgba(232, 85, 15, .5); background: #000; box-shadow: var(--sombra-quente); }
-.player__quadro iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.player__quadro iframe, .player__quadro video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .player__vazio { position: absolute; inset: 0; display: grid; place-items: center; padding: 1.5rem; text-align: center; color: rgba(242, 240, 239, .7); }
 .player__meta { margin-top: .75rem; font-size: .85rem; color: rgba(242, 240, 239, .65); }
 
@@ -1261,3 +1261,6 @@ body:has(.secao--cadastro) .header { background: rgba(0, 0, 0, .18); border-bott
 .cursor-brilho__bolinha:nth-child(2) { display: none; }
 /* Rastro visível só em movimento, mais apagado na ponta */
 .cursor-brilho--andando .cursor-brilho__bolinha { opacity: calc(.35 - var(--t) * .25); transition-duration: .12s; }
+
+/* Uso do armazenamento no início do painel */
+.admin-uso { display: block; width: min(100%, 32rem); height: 14px; }

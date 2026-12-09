@@ -6,18 +6,20 @@ import { MidiaThumb } from "@/components/noticias/MidiaThumb";
 import { DadosEstruturados } from "@/components/seo/DadosEstruturados";
 import { Icone } from "@/components/ui/Icone";
 import { Revelar } from "@/components/ui/Revelar";
-import { buscarNoticia, NOTICIAS } from "@/constants/noticias";
 import { alternativas, localizar } from "@/i18n/config";
 import { LinkIdioma } from "@/i18n/cliente";
 import { formatarDataIdioma } from "@/i18n/formatar";
 import { obterTextos } from "@/i18n/servidor";
+import { GaleriaVideos } from "@/components/atletas/GaleriaVideos";
+import { buscarNoticiaPublicada, listarNoticias } from "@/services/noticia.service";
+import { videosDaNoticia } from "@/services/video.service";
 import { Destaque } from "@/components/ui/Destaque";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const noticia = buscarNoticia(slug);
+  const noticia = await buscarNoticiaPublicada(slug);
   const { idioma, t } = await obterTextos();
   if (!noticia) return { title: t.noticias.naoEncontrada };
   return {
@@ -31,12 +33,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function NoticiaPage({ params }: Props) {
   const { slug } = await params;
-  // TODO: trocar por noticiaService.buscarPublicada(slug) (só status PUBLICADO)
-  const noticia = buscarNoticia(slug);
+  // Só notícias publicadas (sem banco: as de exemplo)
+  const noticia = await buscarNoticiaPublicada(slug);
   if (!noticia) notFound();
   const { idioma, t } = await obterTextos();
 
-  const outras = NOTICIAS.filter((n) => n.slug !== noticia.slug).slice(0, 3);
+  const [todas, videos] = await Promise.all([listarNoticias(), noticia.id ? videosDaNoticia(noticia.id) : []]);
+  const outras = todas.filter((n) => n.slug !== noticia.slug).slice(0, 3);
   const url = `${process.env.APP_URL ?? "http://localhost:3000"}${localizar(idioma, `/noticias/${noticia.slug}`)}`;
   const compartilhar = `https://wa.me/?text=${encodeURIComponent(`${noticia.titulo} ${url}`)}`;
 
@@ -72,6 +75,7 @@ export default async function NoticiaPage({ params }: Props) {
               <p key={i}>{p}</p>
             ))}
           </div>
+          {videos.length > 0 && <GaleriaVideos videos={videos} />}
           <a href={compartilhar} target="_blank" rel="noopener noreferrer" className="btn btn--contorno btn--sm noticia-pagina__compartilhar">
             <Icone nome="conversa" />
             {t.noticias.compartilhar}

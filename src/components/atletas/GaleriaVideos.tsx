@@ -10,7 +10,7 @@ import { urlDoPlayer } from "@/security/video-url";
 
 /**
  * Vídeos do atleta: filtro por tipo e player em uma janela (<dialog>).
- * O iframe só é criado quando o visitante clica: até lá, nada do YouTube/Vimeo é carregado.
+ * O player só é criado quando o visitante clica: até lá, nada do YouTube/Vimeo (nem do arquivo) é carregado.
  */
 export function GaleriaVideos({ videos }: { videos: readonly VideoDestaque[] }) {
   const { idioma, t } = useTextos();
@@ -32,7 +32,8 @@ export function GaleriaVideos({ videos }: { videos: readonly VideoDestaque[] }) 
     return <p className="vazio">{t.videos.vazioAtleta}</p>;
   }
 
-  const url = aberto?.provedor && aberto.videoId ? urlDoPlayer(aberto.provedor, aberto.videoId) : null;
+  const arquivo = aberto?.provedor === "arquivo" && aberto.videoId ? `/api/videos/${encodeURIComponent(aberto.videoId)}` : null;
+  const url = aberto?.provedor && aberto.provedor !== "arquivo" && aberto.videoId ? urlDoPlayer(aberto.provedor, aberto.videoId) : null;
 
   return (
     <>
@@ -85,7 +86,10 @@ export function GaleriaVideos({ videos }: { videos: readonly VideoDestaque[] }) 
               </button>
             </div>
             <div className="player__quadro">
-              {url ? (
+              {arquivo ? (
+                // Vídeo enviado pelo painel (R2); sem botão de download
+                <video src={arquivo} controls autoPlay playsInline controlsList="nodownload" title={aberto.titulo} />
+              ) : url ? (
                 <iframe
                   src={url}
                   title={aberto.titulo}
@@ -98,7 +102,7 @@ export function GaleriaVideos({ videos }: { videos: readonly VideoDestaque[] }) 
               )}
             </div>
             <p className="player__meta">
-              {t.videos.tipos[aberto.tipo]} · {aberto.competicao} · {formatarDataIdioma(aberto.data, idioma)}
+              {[t.videos.tipos[aberto.tipo], aberto.competicao, formatarDataIdioma(aberto.data, idioma)].filter(Boolean).join(" · ")}
             </p>
           </div>
         )}
