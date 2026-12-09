@@ -40,8 +40,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         })
       : `${atleta.nome} · ${atleta.clube}`,
     alternates: alternativas(idioma, `/atletas/${atleta.slug}`),
-    openGraph: { type: "profile", title: `${atleta.nome} | VMD` },
+    openGraph: { type: "profile", title: `${atleta.nome} | VMD`, images: [imagemPrevia(atleta.slug, atleta.foto, t.perfil.imagemAlt)] },
   };
+}
+
+// Prévias fixas em public/images/og (geradas uma vez pelo antigo opengraph-image, que pesava ~650 KB no Worker).
+// shortcut: atleta novo não tem PNG próprio e usa a foto (ou a prévia do site); gerar o PNG dele se fizer falta.
+const PREVIAS = new Set("anna-julia bernardo choco coutinho dani-cunha davi-major drika fernando-nassar giovanna-karine guilherme-alves jeffinho joao-urmann juninho leo-luiz luizinho pedro-vinicius renan renato-osorio ronald ruan-silvestre susan-gomes thalles-lima vanessa victor-bolt vini william-bolt".split(" "));
+
+function imagemPrevia(slug: string, foto: string | null | undefined, alt: string) {
+  if (PREVIAS.has(slug)) return { url: `/images/og/${slug}.png`, width: 1200, height: 630, alt };
+  return { url: foto ?? "/images/og-vmd.png", alt };
 }
 
 export default async function PerfilAtletaPage({ params }: Props) {

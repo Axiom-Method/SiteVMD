@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: (noticia.corpo?.[0] ?? noticia.titulo).slice(0, 160),
     alternates: alternativas(idioma, `/noticias/${noticia.slug}`),
     // O openGraph da página substitui o do layout: repete a imagem de prévia do site
-    openGraph: { type: "article", publishedTime: noticia.data, title: noticia.titulo, images: ["/opengraph-image"] },
+    openGraph: { type: "article", publishedTime: noticia.data, title: noticia.titulo, images: ["/images/og-vmd.png"] },
   };
 }
 

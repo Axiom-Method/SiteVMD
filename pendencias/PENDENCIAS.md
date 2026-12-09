@@ -12,6 +12,8 @@ Hoje são páginas "em construção": `/admin/noticias`, `/admin/noticias/nova`,
 - **Vídeo por arquivo:** vai para o **Cloudflare R2** (10 GB grátis, sem cobrança por quem assiste).
   - O envio vai direto do navegador para o R2, com URL assinada pelo servidor. Nunca passa pelo Next.
   - O vídeo nunca vai para o banco.
+  - **Limite: até 45 s e até 50 MB por vídeo**, conferidos no navegador antes de enviar (e de novo no servidor ao assinar o envio).
+  - Na tela de vídeos do ADM: aviso fixo com esse limite e a recomendação de **preferir link do YouTube** (não ocupa espaço). A aba "Colar link do YouTube" vem selecionada.
 - **Aviso de limite, só para o ADM** (no início do painel):
   - 80% do limite: aviso amarelo.
   - 95% do limite: aviso vermelho e envio de arquivo bloqueado.
@@ -82,3 +84,14 @@ Limites do R2 (conferir em cloudflare.com/plans/developer-platform):
 - Grátis por mês: 10 GB, 1 milhão de gravações, 10 milhões de leituras, saída ilimitada.
 - Acima: US$ 0,015 por GB por mês.
 - Exige cartão cadastrado, mesmo no plano grátis.
+
+## 7. Plano B: trocar o Neon pelo Cloudflare D1
+Só se o painel do Neon mostrar as CU-horas perto de 100 por mês. Comparação em `docs/arquitetura.md`.
+Ordem:
+1. Fotos no R2 (item 6): o D1 grátis tem 500 MB por banco e no máximo 2 MB por linha.
+2. Vídeos no R2 (item 1).
+3. Migrar:
+   - `prisma/schema.prisma` com `provider = "sqlite"` e o adaptador `@prisma/adapter-d1` em `src/lib/db.ts`.
+   - Refazer as migrações para SQLite e aplicar pelo `wrangler d1`.
+   - Copiar os dados: o D1 não importa backup do Postgres; exportar e converter, ou recadastrar.
+   - Conferir as páginas contra o limite de 50 consultas por requisição.
