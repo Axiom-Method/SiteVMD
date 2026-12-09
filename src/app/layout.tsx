@@ -21,8 +21,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t.meta.descricao,
     applicationName: "VMD",
     robots: { index: true, follow: true },
-    // Prévia ao compartilhar (WhatsApp, Instagram, LinkedIn...). A imagem vem de opengraph-image.tsx
+    // Prévia ao compartilhar (WhatsApp, Instagram, LinkedIn...). PNG fixo: o next/og pesava ~650 KB no Worker
     openGraph: {
+      images: [{ url: "/images/og-vmd.png", width: 1200, height: 630, alt: t.meta.titulo }],
       type: "website",
       locale: LOCALE_OG[idioma],
       siteName: t.meta.nomeSite,
