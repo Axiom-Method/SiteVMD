@@ -42,7 +42,18 @@ abaixo dos 3 MB que eram o limite do plano grátis: o **Workers Free** basta. Li
    O site fica em `https://sitevmd.<sua-conta>.workers.dev`.
 6. Domínio: no painel da Cloudflare, *Workers & Pages → sitevmd → Settings → Domains & Routes →
    Add → Custom domain* e informar o domínio (o DNS já está na Cloudflare).
-7. Imagens: o `next/image` usa o Cloudflare Images pelo binding `IMAGES` (`wrangler.jsonc`).
+7. Proteção contra robôs e excesso de acessos (grátis; nomes dos menus podem mudar no painel):
+   - *Security → Bots*: ligar o **Bot Fight Mode** e, se aparecer, **Block AI bots**.
+   - *Security → WAF → Rate limiting rules → Create rule*: se o caminho começa com `/api/` **ou** o método é
+     `POST`, mais de 100 pedidos em 10 segundos do mesmo IP → **Block** por 10 segundos (o plano grátis permite
+     uma regra; os períodos disponíveis aparecem na tela). É a primeira barreira; a segunda está no código
+     (`src/security/rate-limit.ts`, limites em `docs/seguranca.md`).
+   - Depois de ligar o domínio: *Workers & Pages → sitevmd → Settings → Domains & Routes* e **desativar o
+     `workers.dev`**. Ele não passa pelas regras do domínio e seria uma porta dos fundos.
+   - *Manage Account → Billing → Notifications*: aviso de cobrança por e-mail (avisa, não bloqueia).
+8. Primeiro acesso ao painel: em *Minha conta* (clicar no seu nome, no topo), ativar a **verificação em duas
+   etapas** com o app autenticador do celular. Cada ADM ativa a sua.
+9. Imagens: o `next/image` usa o Cloudflare Images pelo binding `IMAGES` (`wrangler.jsonc`).
    A cota grátis é de 5.000 transformações únicas por mês; passando disso é cobrado.
 
 ## Dia a dia
@@ -70,4 +81,4 @@ abaixo dos 3 MB que eram o limite do plano grátis: o **Workers Free** basta. Li
 
 - Cache incremental (ISR) em R2: hoje as páginas são todas dinâmicas, então não faz falta.
   Se usarem `revalidate`, ligar o `r2IncrementalCache` em `open-next.config.ts`.
-- Envio de vídeos para o R2 (está em `pendencias/PENDENCIAS.md`).
+- Cópia das fotos antigas do banco para o R2 (está em `pendencias/PENDENCIAS.md`).

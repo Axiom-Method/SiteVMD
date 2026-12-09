@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * Atualizar sempre que o site passar a guardar dados (banco, e-mail, pagamentos).
  * O texto de cada idioma fica em t.privacidade (i18n/dicionarios); a versão em português é a que vale.
  */
-const ATUALIZADO_EM = "2026-10-17";
+const ATUALIZADO_EM = "2026-12-08";
 const telefone = `+${SITE.whatsapp.slice(0, 2)} (${SITE.whatsapp.slice(2, 4)}) ${SITE.whatsapp.slice(4, 9)}-${SITE.whatsapp.slice(9)}`;
 
 export default async function PrivacidadePage() {
