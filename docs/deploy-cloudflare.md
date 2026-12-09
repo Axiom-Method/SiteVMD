@@ -20,21 +20,26 @@ abaixo dos 3 MB que eram o limite do plano grátis: o **Workers Free** basta. Li
    npm run db:aplicar
    npm run db:seed
    ```
-3. Segredos do Worker (cada comando pede o valor; nunca ficam no código):
+3. Bucket do R2 para as fotos do painel (uma vez; pede um cartão cadastrado na conta, mesmo no grátis):
+   ```
+   npx wrangler r2 bucket create sitevmd-midia
+   ```
+   No `npm run dev` o R2 é simulado no PC (pasta `.wrangler/`), sem conta.
+4. Segredos do Worker (cada comando pede o valor; nunca ficam no código):
    ```
    npx wrangler secret put DATABASE_URL
    npx wrangler secret put APP_URL
    ```
    Os demais do `.env.example` (pagamento, captcha, e-mail) só quando essas partes forem ligadas.
    Variáveis `NEXT_PUBLIC_*` entram no build: precisam estar no `.env` de quem roda o deploy.
-4. Publicar:
+5. Publicar:
    ```
    npm run deploy
    ```
    O site fica em `https://sitevmd.<sua-conta>.workers.dev`.
-5. Domínio: no painel da Cloudflare, *Workers & Pages → sitevmd → Settings → Domains & Routes →
+6. Domínio: no painel da Cloudflare, *Workers & Pages → sitevmd → Settings → Domains & Routes →
    Add → Custom domain* e informar o domínio (o DNS já está na Cloudflare).
-6. Imagens: o `next/image` usa o Cloudflare Images pelo binding `IMAGES` (`wrangler.jsonc`).
+7. Imagens: o `next/image` usa o Cloudflare Images pelo binding `IMAGES` (`wrangler.jsonc`).
    A cota grátis é de 5.000 transformações únicas por mês; passando disso é cobrado.
 
 ## Dia a dia

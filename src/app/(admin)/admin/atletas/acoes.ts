@@ -5,6 +5,7 @@ import { ATLETAS_DESTAQUE } from "@/constants/atletas-destaque";
 import { obterAdmin, type AdminLogado } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { ImagemInvalida, processarImagem } from "@/lib/imagem-processor";
+import { bucketMidia, chaveImagem } from "@/lib/storage";
 import { registrarAuditoria } from "@/services/auditoria.service";
 import { dadosAtletaSchema, novoAtletaSchema } from "@/validations/atleta-admin.schema";
 
@@ -108,10 +109,28 @@ export async function enviarImagem(form: FormData): Promise<ResultadoEnvio> {
     throw erro;
   }
 
+  // Com o R2 ligado, o arquivo vai para o bucket e o banco guarda só os dados da imagem (dados = null)
+  const bucket = bucketMidia();
   const imagem = await db.imagem.create({
-    data: { atletaSlug: slug, tipo: processada.tipo, dados: new Uint8Array(processada.dados), largura: processada.largura, altura: processada.altura, tamanho: processada.dados.length },
+    data: {
+      atletaSlug: slug,
+      tipo: processada.tipo,
+      dados: bucket ? null : new Uint8Array(processada.dados),
+      largura: processada.largura,
+      altura: processada.altura,
+      tamanho: processada.dados.length,
+    },
     select: { id: true },
   });
+  if (bucket) {
+    try {
+      await bucket.put(chaveImagem(imagem.id), new Uint8Array(processada.dados), { httpMetadata: { contentType: processada.tipo } });
+    } catch (erro) {
+      await db.imagem.delete({ where: { id: imagem.id } }); // não deixa registro apontando para arquivo que não existe
+      console.error("R2: falha ao guardar imagem", erro);
+      return { ok: false, erro: `${arquivo.name}: não foi possível guardar a imagem. Tente de novo.` };
+    }
+  }
   const atleta = await db.atleta.findUnique({ where: { slug }, select: { foto: true } });
   const temFotoEnviada = atleta?.foto?.startsWith("/api/imagens/");
   if (!temFotoEnviada) await db.atleta.update({ where: { slug }, data: { foto: urlImagem(imagem.id) } });
@@ -142,6 +161,7 @@ export async function excluirImagem(form: FormData): Promise<void> {
   if (!imagem) redirect(comAviso(voltar, "erro", "Imagem não encontrada."));
 
   await db.imagem.delete({ where: { id } });
+  await bucketMidia()?.delete(chaveImagem(id)).catch((erro) => console.error("R2: falha ao apagar imagem", erro));
   // Se era a foto do card, volta para a foto inicial do atleta (se houver) ou fica sem foto
   const atleta = await db.atleta.findUnique({ where: { slug }, select: { foto: true } });
   if (atleta?.foto === urlImagem(id)) {
