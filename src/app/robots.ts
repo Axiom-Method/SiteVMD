@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 const BASE = process.env.APP_URL ?? "http://localhost:3000";
 
-/** Área administrativa e API fora dos buscadores. */
+/** Área administrativa e API fora dos buscadores. O login não aparece aqui: o robots.txt é público e entregaria o endereço. */
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/api/", "/login"] },
+    rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/api/"] },
     sitemap: `${BASE}/sitemap.xml`,
   };
 }

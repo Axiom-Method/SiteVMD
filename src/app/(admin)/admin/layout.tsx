@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { irParaLogin } from "@/lib/caminho-login";
 import type { ReactNode } from "react";
 import { obterAdmin } from "@/lib/auth";
 import { bancoConfigurado } from "@/lib/db";
@@ -19,9 +19,9 @@ const MENU = [
  * (conferida no banco, no servidor) vai para o login. O painel é só em português.
  */
 export default async function AdminLayout({ children }: { children: ReactNode }) {
-  if (!bancoConfigurado) redirect("/login");
+  if (!bancoConfigurado) irParaLogin();
   const admin = await obterAdmin();
-  if (!admin) redirect("/login");
+  if (!admin) irParaLogin();
 
   return (
     <div className="admin">
