@@ -5,8 +5,8 @@ O banco continua no Neon (PostgreSQL); o Prisma fala com ele pelo adaptador `@pr
 
 ## Plano
 
-O Worker fica com cerca de **3,1 MB compactado**, acima do limite de 3 MB do plano grátis.
-É preciso o **Workers Paid (US$ 5/mês)**, que aceita até 10 MB.
+Sem o `next/og` (prévias de link viraram PNG fixos), o Worker tem **2.393 KiB compactado** (medido em 06/12/2026),
+abaixo dos 3 MB que eram o limite do plano grátis: o **Workers Free** basta. Limites atuais em `docs/arquitetura.md`.
 
 ## Primeira vez
 
