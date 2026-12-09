@@ -1173,6 +1173,7 @@ body:has(.secao--cadastro) .header { background: rgba(0, 0, 0, .18); border-bott
 
 .admin-aviso { padding: .8rem 1rem; margin-bottom: 1.25rem; border: 1px solid var(--borda-forte); border-radius: 10px; background: rgba(242, 240, 239, .04); }
 .admin-aviso--ok { border-color: rgba(47, 158, 68, .6); background: rgba(47, 158, 68, .12); }
+.admin-chave { font-family: ui-monospace, Consolas, monospace; font-size: 1.25rem; letter-spacing: .08em; word-spacing: .4em; padding: .8rem 1rem; border: 1px dashed var(--borda-forte); border-radius: 10px; user-select: all; }
 .admin-aviso--erro { border-color: rgba(232, 85, 15, .7); background: rgba(232, 85, 15, .12); }
 .admin-aviso code { font-size: .9em; color: var(--laranja-2); }
 

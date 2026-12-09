@@ -12,6 +12,12 @@
   // Otimização do next/image pelo Cloudflare Images
   "images": { "binding": "IMAGES" },
   // Fotos (e depois vídeos) enviadas pelo painel. Criar antes do 1º deploy: npx wrangler r2 bucket create sitevmd-midia
+  // Limite de pedidos por IP usado pelo src/security/rate-limit.ts (mesmos números de LIMITES lá).
+  // namespace_id é um número escolhido por nós, único na conta.
+  "ratelimits": [
+    { "name": "LIMITE_LOGIN", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
+    { "name": "LIMITE_API", "namespace_id": "1002", "simple": { "limit": 120, "period": 60 } }
+  ],
   "r2_buckets": [{ "binding": "MIDIA", "bucket_name": "sitevmd-midia" }],
   "observability": { "enabled": true }
   // Segredos (não ficam aqui): npx wrangler secret put DATABASE_URL  ·  APP_URL e os demais em docs/deploy-cloudflare.md

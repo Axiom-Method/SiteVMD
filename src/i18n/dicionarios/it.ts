@@ -407,6 +407,7 @@ export const it: Dicionario = {
         titulo: "5. Condivisione",
         paragrafos: [
           "Non vendiamo dati personali. Il contatto tra allenatori o osservatori e l'atleta passa sempre da VMD. I video del sito provengono da YouTube (modalità privacy avanzata) o da Vimeo e vengono caricati solo quando fai clic per guardarli.",
+          "Per funzionare, il sito utilizza fornitori che trattano dati per conto di VMD: Cloudflare (hosting del sito, delle foto e dei video) e Neon (database). I loro server possono trovarsi fuori dal Brasile; il trasferimento segue quanto consentito dalla LGPD per la prestazione del servizio.",
         ],
       },
       {

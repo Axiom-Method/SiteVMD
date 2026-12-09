@@ -40,7 +40,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             ))}
           </nav>
           <div className="admin__usuario">
-            <span>{admin.nome}</span>
+            <Link href="/admin/conta" title="Minha conta e verificação em duas etapas">
+              {admin.nome}
+            </Link>
             <form action={sair}>
               <button type="submit" className="btn btn--contorno btn--sm">
                 Sair

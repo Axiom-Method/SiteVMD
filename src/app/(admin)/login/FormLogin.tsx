@@ -22,6 +22,11 @@ export function FormLogin({ proximo }: { proximo?: string }) {
         <label htmlFor="senha">Senha</label>
         <input id="senha" name="senha" type="password" autoComplete="current-password" required />
       </div>
+      <div className="campo">
+        <label htmlFor="codigo">Código do app autenticador</label>
+        <input id="codigo" name="codigo" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" maxLength={7} aria-describedby="codigo-ajuda" />
+        <p id="codigo-ajuda" className="campo__dica">6 números. Deixe em branco se ainda não ativou a verificação em duas etapas.</p>
+      </div>
       <button type="submit" className="btn btn--primario" disabled={enviando}>
         {enviando ? "Entrando..." : "Entrar"}
       </button>

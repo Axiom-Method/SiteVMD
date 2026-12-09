@@ -29,6 +29,8 @@ O painel guarda os dados num PostgreSQL. Para ligar:
    O mesmo comando redefine a senha de um admin que já existe.
 5. Entre em `http://localhost:3000/login`.
    Com `ADMIN_PATH` no `.env` (ex.: `entrar-vmd-7k2p`), o login fica só em `/entrar-vmd-7k2p` e `/login` dá 404.
+6. Em *Minha conta* (clique no seu nome, no topo do painel), ative a **verificação em duas etapas** com um app
+   autenticador no celular. Segurança e LGPD: `docs/seguranca.md` e `docs/lgpd.md`.
 
 No painel:
 

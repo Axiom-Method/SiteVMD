@@ -3,11 +3,12 @@ import { COOKIE_SESSAO } from "@/lib/auth-cookie";
 import { caminhoSecreto } from "@/lib/caminho-login";
 import { CABECALHO_IDIOMA, COOKIE_IDIOMA, ehIdioma, IDIOMA_PADRAO, localizar, separarIdioma } from "@/i18n/config";
 import { buildCsp } from "@/security/headers";
+import { dentroDoLimite, ipDe } from "@/security/rate-limit";
 
 /** Rotas que não têm versão traduzida (admin, login, API e arquivos gerados na raiz). */
 const SEM_IDIOMA = /^\/(admin|login|api|sitemap\.xml|robots\.txt|icon\.svg)(\/|$)/;
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const prefetch = request.headers.has("next-router-prefetch") || request.headers.get("purpose") === "prefetch";
 
@@ -21,6 +22,17 @@ export function middleware(request: NextRequest) {
   if (segredo) {
     if (/^\/login(\/|$)/.test(pathname)) return naoEncontrado();
     if (pathname === `/${segredo}`) rota = "/login";
+  }
+
+  // ----- Limite de pedidos por IP (2ª barreira; a 1ª é a regra de rate limiting da Cloudflare) -----
+  // Login: só os envios (POST) do formulário. API: tudo em /api (fotos, vídeos, envio de vídeo).
+  const ip = ipDe(request.headers);
+  const tipoLimite = rota === "/login" && request.method === "POST" ? "login" : /^\/api(\/|$)/.test(pathname) ? "api" : null;
+  if (tipoLimite && !(await dentroDoLimite(tipoLimite, ip))) {
+    return new NextResponse("Muitas tentativas. Espere um minuto e tente de novo.", {
+      status: 429,
+      headers: { "Retry-After": "60", "Content-Type": "text/plain; charset=utf-8" },
+    });
   }
 
   const temSessao = request.cookies.has(COOKIE_SESSAO);

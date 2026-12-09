@@ -112,3 +112,12 @@ Ordem:
    - Refazer as migrações para SQLite e aplicar pelo `wrangler d1`.
    - Copiar os dados: o D1 não importa backup do Postgres; exportar e converter, ou recadastrar.
    - Conferir as páginas contra o limite de 50 consultas por requisição.
+
+## 8. Segurança e LGPD
+- ~~Limite de pedidos por IP no código~~ (feito: `src/security/rate-limit.ts`).
+- ~~Verificação em duas etapas no login~~ (feito: tela *Minha conta*).
+- ~~Apagar os esqueletos vazios de `src/security`~~ (feito).
+- Na Cloudflare, quando o domínio estiver lá: regra de rate limiting, Bot Fight Mode, desativar o `workers.dev`
+  (passo 7 de `docs/deploy-cloudflare.md`).
+- Com a VMD e um advogado: revisar a política de privacidade, termo de uso de imagem dos atletas (pais assinam
+  no caso de menores) e cláusula de LGPD no contrato de desenvolvimento (`docs/lgpd.md`).

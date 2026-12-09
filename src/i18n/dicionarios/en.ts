@@ -408,6 +408,7 @@ export const en: Dicionario = {
         titulo: "5. Sharing",
         paragrafos: [
           "We do not sell personal data. Contact between coaches or scouts and the athlete always goes through VMD. Videos on the website come from YouTube (privacy-enhanced mode) or Vimeo and only load when you click to watch.",
+          "To run the website, we use service providers that process data on behalf of VMD: Cloudflare (hosting of the website, photos and videos) and Neon (database). Their servers may be located outside Brazil; such transfers follow what the LGPD allows for providing the service.",
         ],
       },
       {

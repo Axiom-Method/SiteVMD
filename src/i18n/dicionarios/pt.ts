@@ -419,6 +419,7 @@ export const pt = {
         titulo: "5. Compartilhamento",
         paragrafos: [
           "Não vendemos dados pessoais. O contato de técnicos e olheiros com o atleta é sempre intermediado pela VMD. Vídeos exibidos no site vêm do YouTube (modo de privacidade aprimorada) ou do Vimeo e só são carregados quando você clica para assistir.",
+          "Para funcionar, o site usa prestadores de serviço que tratam dados em nome da VMD: Cloudflare (hospedagem do site, das fotos e dos vídeos) e Neon (banco de dados). Os servidores desses prestadores podem ficar fora do Brasil; a transferência segue o que a LGPD permite para a execução do serviço.",
         ],
       },
       {
