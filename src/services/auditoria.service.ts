@@ -1,10 +1,10 @@
 import { headers } from "next/headers";
 import { db } from "@/lib/db";
+import { ipDe } from "@/security/rate-limit";
 
-/** IP do visitante (atrás de proxy/CDN vem no x-forwarded-for). */
-async function ipDaRequisicao(): Promise<string | null> {
-  const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || null;
+/** IP do visitante (na Cloudflare, cf-connecting-ip, que o visitante não consegue forjar). */
+export async function ipDaRequisicao(): Promise<string | null> {
+  return ipDe(await headers());
 }
 
 /** Registra quem fez o quê no painel (login, alterações), com o IP da requisição. */
