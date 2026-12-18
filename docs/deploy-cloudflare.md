@@ -51,8 +51,8 @@ abaixo dos 3 MB que eram o limite do plano grátis: o **Workers Free** basta. Li
    - Depois de ligar o domínio: *Workers & Pages → sitevmd → Settings → Domains & Routes* e **desativar o
      `workers.dev`**. Ele não passa pelas regras do domínio e seria uma porta dos fundos.
    - *Manage Account → Billing → Notifications*: aviso de cobrança por e-mail (avisa, não bloqueia).
-8. Primeiro acesso ao painel: em *Minha conta* (clicar no seu nome, no topo), ativar a **verificação em duas
-   etapas** com o app autenticador do celular. Cada ADM ativa a sua.
+8. Primeiro acesso ao painel: o painel abre direto em *Minha conta* e só libera o resto depois de ativar a
+   **verificação em duas etapas** com o app autenticador do celular. Cada ADM ativa a sua.
 9. Imagens: o `next/image` usa o Cloudflare Images pelo binding `IMAGES` (`wrangler.jsonc`).
    A cota grátis é de 5.000 transformações únicas por mês; passando disso é cobrado.
 

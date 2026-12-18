@@ -115,7 +115,7 @@ Ordem:
 
 ## 8. Segurança e LGPD
 - ~~Limite de pedidos por IP no código~~ (feito: `src/security/rate-limit.ts`).
-- ~~Verificação em duas etapas no login~~ (feito: tela *Minha conta*).
+- ~~Verificação em duas etapas no login~~ (feito: tela *Minha conta*; obrigatória desde 17/12/2026).
 - ~~Apagar os esqueletos vazios de `src/security`~~ (feito).
 - Na Cloudflare, quando o domínio estiver lá: regra de rate limiting, Bot Fight Mode, desativar o `workers.dev`
   (passo 7 de `docs/deploy-cloudflare.md`).
