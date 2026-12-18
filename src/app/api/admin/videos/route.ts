@@ -13,11 +13,13 @@ const erro = (status: number, mensagem: string) => Response.json({ erro: mensage
 
 export async function POST(req: Request) {
   // Rotas não têm a checagem de origem das ações do Next: só aceita envio feito pelo próprio site
+  // (URL.canParse: "Origin: null" ou valor quebrado é recusado em vez de virar erro 500)
   const origem = req.headers.get("origin");
-  if (!origem || new URL(origem).host !== req.headers.get("host")) return erro(403, "Origem não permitida.");
+  if (!origem || !URL.canParse(origem) || new URL(origem).host !== req.headers.get("host")) return erro(403, "Origem não permitida.");
 
   const admin = await obterAdmin();
   if (!admin) return erro(401, "Faça login de novo.");
+  if (!admin.doisFatores) return erro(403, "Ative a verificação em duas etapas em Minha conta.");
   if (!bancoConfigurado) return erro(503, "O banco de dados não está configurado.");
   const bucket = bucketMidia();
   if (!bucket) return erro(503, "O armazenamento de vídeos (R2) não está ligado neste servidor.");
