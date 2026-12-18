@@ -2,8 +2,7 @@ import { z } from "zod";
 
 /**
  * Cadastro público de atleta ("Quero ser VMD").
- * Hoje o envio é pelo WhatsApp da VMD (o site não guarda os dados); o mesmo schema
- * vale para a futura rota /api/cadastro quando houver banco.
+ * O envio é pelo WhatsApp da VMD (o site não guarda os dados); o schema confere os campos no navegador.
  * Exposição mínima (LGPD): só o necessário para a VMD avaliar e fazer o orçamento.
  *
  * As mensagens de erro são códigos (ex.: "nomeObrigatorio"): o texto de cada idioma fica em

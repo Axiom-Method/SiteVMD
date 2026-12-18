@@ -53,7 +53,7 @@ O `tsx` não lê o `.env`. No `package.json`:
   na primeira visita depois de o Neon dormir.
 - Ligar o Smart Placement no `wrangler.jsonc` (`"placement": { "mode": "smart" }`): o Worker roda perto do Neon e as consultas ficam mais rápidas.
 - Usar um banco separado no Neon para produção.
-- Apagar o `middleware.ts` da raiz (só tem um TODO; o que vale é o `src/middleware.ts`).
+- ~~Apagar o `middleware.ts` da raiz~~ (feito).
 - CI (`.github/workflows/ci.yml`) só tem TODO: lint, testes e, se quiserem, deploy automático com `CLOUDFLARE_API_TOKEN`.
 
 ## 5. ~~Reduzir o Worker para caber no plano grátis (3 MB)~~ (feito: 2.393 KiB, PR #15)
