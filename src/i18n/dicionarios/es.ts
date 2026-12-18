@@ -4,7 +4,7 @@ export const es: Dicionario = {
   meta: {
     titulo: "VMD | Representación y Marketing Deportivo",
     descricao:
-      "Asesoría especializada en fortalecer la imagen, el posicionamiento y el valor de los atletas. Conectamos atletas con entrenadores y ojeadores.",
+      "Asesoría y marketing deportivo para atletas de fútbol, futsal, vóley, baloncesto y balonmano: imagen, posicionamiento y contacto con entrenadores y ojeadores.",
     nomeSite: "VMD Representación y Marketing Deportivo",
     descricaoMarca: "Representación y Marketing Deportivo",
     idiomaContato: "Spanish",
@@ -173,7 +173,7 @@ export const es: Dicionario = {
 
   atletas: {
     metaTitulo: "Atletas",
-    metaDescricao: "Conoce a los atletas representados por VMD. Busca por deporte, posición, categoría y club.",
+    metaDescricao: "Atletas de fútbol, futsal, vóley, baloncesto y balonmano representados por VMD. Busca por deporte, posición, categoría y club.",
     eyebrow: "Para entrenadores y ojeadores",
     tituloA: "Nuestros",
     tituloB: "atletas",
