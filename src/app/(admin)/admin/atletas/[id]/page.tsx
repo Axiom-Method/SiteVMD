@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { exigirAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buscarPerfil } from "@/constants/atletas-perfil";
@@ -25,6 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** O `id` da rota é o slug do atleta. A página tem três partes: dados, fotos e números. */
 export default async function AdminAtleta({ params, searchParams }: Props) {
+  await exigirAdmin(); // em cada página: o layout não roda de novo ao navegar pelo menu
   const { id } = await params;
   const busca = await searchParams;
   const atleta = await buscarPerfil(id, { incluirOcultos: true });

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { obterAdmin } from "@/lib/auth";
+import { exigirAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { linkAutenticador } from "@/lib/totp";
 import { Aviso } from "../Aviso";
-import { cancelarDoisFatores, comecarDoisFatores, confirmarDoisFatores, desativarDoisFatores } from "./acoes";
+import { cancelarDoisFatores, comecarDoisFatores, confirmarDoisFatores, trocarCelular } from "./acoes";
 
 export const metadata: Metadata = { title: "Minha conta" };
 
@@ -18,9 +18,9 @@ type Props = { searchParams: Promise<{ ok?: string; erro?: string }> };
 
 export default async function MinhaConta({ searchParams }: Props) {
   const busca = await searchParams;
-  const admin = await obterAdmin();
+  const admin = await exigirAdmin({ semDoisFatores: true });
   const conta = await db.admin.findUniqueOrThrow({
-    where: { id: admin!.id },
+    where: { id: admin.id },
     select: { email: true, totpSegredo: true, totpPendente: true },
   });
 
@@ -36,13 +36,17 @@ export default async function MinhaConta({ searchParams }: Props) {
             <strong>Ativada.</strong> Para entrar no painel são pedidos a senha e o código do app autenticador do seu celular.
           </p>
           <p className="admin__texto">
+            <strong>Vai trocar de celular?</strong> Digite um código do celular atual e clique em &quot;Trocar de celular&quot;:
+            a chave antiga deixa de valer e aparece uma nova para configurar no celular novo.
+          </p>
+          <p className="admin__texto">
             Perdeu o celular? Quem tem acesso ao servidor roda <code>npm run admin:criar</code> com o seu e-mail: isso define
             uma senha nova e desliga a verificação, para você ativar de novo.
           </p>
-          <form action={desativarDoisFatores} className="admin-form">
+          <form action={trocarCelular} className="admin-form">
             <CampoCodigo />
             <button type="submit" className="btn btn--contorno">
-              Desativar
+              Trocar de celular
             </button>
           </form>
         </>
@@ -78,8 +82,8 @@ export default async function MinhaConta({ searchParams }: Props) {
       ) : (
         <>
           <p className="admin-aviso admin-aviso--erro">
-            <strong>Desativada.</strong> Hoje basta a senha para entrar no painel. Com a verificação ativada, quem descobrir a
-            senha ainda precisa do seu celular.
+            <strong>Obrigatória.</strong> Para usar o painel, ative a verificação em duas etapas: além da senha, o login pede
+            um código do seu celular. Assim, quem descobrir a senha não entra.
           </p>
           <form action={comecarDoisFatores}>
             <button type="submit" className="btn btn--primario">

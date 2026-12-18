@@ -1,9 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { irParaLogin } from "@/lib/caminho-login";
 import { ATLETAS_DESTAQUE } from "@/constants/atletas-destaque";
-import { obterAdmin, type AdminLogado } from "@/lib/auth";
+import { exigirAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { ImagemInvalida, processarImagem } from "@/lib/imagem-processor";
 import { bucketMidia, chaveImagem } from "@/lib/storage";
@@ -17,11 +16,6 @@ import { dadosAtletaSchema, novoAtletaSchema } from "@/validations/atleta-admin.
  * que é feito arquivo por arquivo pelo navegador, devolve um objeto.
  */
 
-async function exigirAdmin(): Promise<AdminLogado> {
-  const admin = await obterAdmin();
-  if (!admin) irParaLogin();
-  return admin;
-}
 
 const comAviso = (caminho: string, tipo: "ok" | "erro", texto: string) => `${caminho}?${tipo}=${encodeURIComponent(texto)}`;
 const urlImagem = (id: string) => `/api/imagens/${id}`;

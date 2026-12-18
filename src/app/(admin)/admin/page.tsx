@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { listarPerfis } from "@/constants/atletas-perfil";
-import { obterAdmin } from "@/lib/auth";
+import { exigirAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { LIMITE_MIDIA_BYTES, usoMidia } from "@/lib/storage";
 
@@ -15,6 +15,7 @@ const ACOES: Record<string, string> = {
   "admin.senha_definida": "Senha de admin definida",
   "admin.2fa_ativado": "Ativou a verificação em duas etapas",
   "admin.2fa_desativado": "Desativou a verificação em duas etapas",
+  "admin.2fa_trocado": "Trocou o celular da verificação em duas etapas",
   "noticia.criada": "Criou uma notícia",
   "noticia.alterada": "Alterou uma notícia",
   "noticia.excluida": "Excluiu uma notícia",
@@ -27,24 +28,17 @@ const gb = (bytes: number) => `${(bytes / 1024 ** 3).toLocaleString("pt-BR", { m
 const dataHora = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" });
 
 export default async function PainelInicio() {
-  const admin = await obterAdmin();
-  const [campos, noticias, uso, logs, conta] = await Promise.all([
+  const admin = await exigirAdmin();
+  const [campos, noticias, uso, logs] = await Promise.all([
     db.campoEstatistica.count(),
     db.noticia.count(),
     usoMidia(),
     db.logAuditoria.findMany({ orderBy: { criadoEm: "desc" }, take: 8, include: { admin: { select: { nome: true } } } }),
-    db.admin.findUnique({ where: { id: admin!.id }, select: { totpSegredo: true } }),
   ]);
 
   return (
     <>
-      <h1 className="admin__titulo">Olá, {admin?.nome}</h1>
-      {!conta?.totpSegredo && (
-        <p className="admin-aviso admin-aviso--erro">
-          Sua conta entra só com a senha. <Link href="/admin/conta">Ative a verificação em duas etapas</Link> (código do celular)
-          para proteger o painel.
-        </p>
-      )}
+      <h1 className="admin__titulo">Olá, {admin.nome}</h1>
       <div className="admin-cards">
         <Link href="/admin/atletas" className="admin-card">
           <strong>{(await listarPerfis({ incluirOcultos: true })).length}</strong>

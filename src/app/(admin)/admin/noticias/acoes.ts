@@ -1,19 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { obterAdmin, type AdminLogado } from "@/lib/auth";
-import { irParaLogin } from "@/lib/caminho-login";
+import { exigirAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { bucketMidia, chaveVideo } from "@/lib/storage";
 import { registrarAuditoria } from "@/services/auditoria.service";
 import { noticiaSchema, slugDoTitulo } from "@/validations/noticia.schema";
 
-/** Notícias no painel. Cada ação confere a sessão de novo no servidor. */
-async function exigirAdmin(): Promise<AdminLogado> {
-  const admin = await obterAdmin();
-  if (!admin) irParaLogin();
-  return admin;
-}
 
 const comAviso = (caminho: string, tipo: "ok" | "erro", texto: string) => `${caminho}?${tipo}=${encodeURIComponent(texto)}`;
 

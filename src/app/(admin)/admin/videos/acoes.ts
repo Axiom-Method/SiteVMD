@@ -1,8 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { obterAdmin, type AdminLogado } from "@/lib/auth";
-import { irParaLogin } from "@/lib/caminho-login";
+import { exigirAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { bucketMidia, chaveVideo } from "@/lib/storage";
 import { lerLinkVideo } from "@/security/video-url";
@@ -13,11 +12,6 @@ import { dadosVideoSchema } from "@/validations/video.schema";
  * Vídeos por link (YouTube/Vimeo) e exclusão, para atletas e notícias.
  * O envio de arquivo é feito por /api/admin/videos (o arquivo não passa por uma ação do Next).
  */
-async function exigirAdmin(): Promise<AdminLogado> {
-  const admin = await obterAdmin();
-  if (!admin) irParaLogin();
-  return admin;
-}
 
 /** Só volta para páginas do próprio painel. */
 const voltarPara = (form: FormData) => {

@@ -1,9 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { irParaLogin } from "@/lib/caminho-login";
 import { buscarPerfil } from "@/constants/atletas-perfil";
-import { obterAdmin, type AdminLogado } from "@/lib/auth";
+import { exigirAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { ancoraEsporte } from "@/lib/utils";
 import { registrarAuditoria } from "@/services/auditoria.service";
@@ -16,11 +15,6 @@ import { campoEstatisticaSchema, valoresAtletaSchema } from "@/validations/atlet
  * O resultado volta pela URL (?ok= ou ?erro=), que a página mostra num aviso.
  * Não há cache a invalidar: o layout raiz deixa as páginas dinâmicas, o perfil já lê o banco a cada visita.
  */
-async function exigirAdmin(): Promise<AdminLogado> {
-  const admin = await obterAdmin();
-  if (!admin) irParaLogin();
-  return admin;
-}
 
 const comAviso = (caminho: string, tipo: "ok" | "erro", texto: string) => `${caminho}?${tipo}=${encodeURIComponent(texto)}`;
 

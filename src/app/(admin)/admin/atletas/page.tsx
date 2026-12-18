@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { exigirAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { listarPerfis } from "@/constants/atletas-perfil";
 import { db } from "@/lib/db";
@@ -13,6 +14,7 @@ type Props = { searchParams: Promise<{ ok?: string; erro?: string }> };
 const CAMPOS = ["esporte", "posicao", "categoria", "numero", "alturaCm", "pesoKg", "pe", "nacionalidade"] as const;
 
 export default async function AdminAtletas({ searchParams }: Props) {
+  await exigirAdmin(); // em cada página: o layout não roda de novo ao navegar pelo menu
   const busca = await searchParams;
   const atletas = await listarPerfis({ incluirOcultos: true });
   const comNumeros = await db.estatisticaAtleta.groupBy({ by: ["atletaSlug"], _max: { temporada: true } });

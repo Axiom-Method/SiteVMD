@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { exigirAdmin } from "@/lib/auth";
 import type { CampoEstatistica } from "@prisma/client";
 import { listarPerfis } from "@/constants/atletas-perfil";
 import { db } from "@/lib/db";
@@ -55,6 +56,7 @@ function LinhaCampo({ campo }: { campo: Campo }) {
 }
 
 export default async function AdminNumeros({ searchParams }: Props) {
+  await exigirAdmin(); // em cada página: o layout não roda de novo ao navegar pelo menu
   const busca = await searchParams;
   const campos = await db.campoEstatistica.findMany({
     orderBy: [{ esporte: "asc" }, { posicao: "asc" }, { ordem: "asc" }, { criadoEm: "asc" }],

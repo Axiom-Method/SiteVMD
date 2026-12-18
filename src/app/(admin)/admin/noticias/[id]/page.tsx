@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { exigirAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ConfirmarExclusao } from "@/components/admin/ConfirmarExclusao";
@@ -13,6 +14,7 @@ export const metadata: Metadata = { title: "Editar notícia" };
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; erro?: string }> };
 
 export default async function EditarNoticia({ params, searchParams }: Props) {
+  await exigirAdmin(); // em cada página: o layout não roda de novo ao navegar pelo menu
   const [{ id }, busca] = await Promise.all([params, searchParams]);
   const noticia = await db.noticia.findUnique({ where: { id } });
   if (!noticia) notFound();

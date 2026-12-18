@@ -16,8 +16,9 @@ const MENU = [
 ];
 
 /**
- * SEGURO POR PADRÃO: toda página dentro de /admin passa por aqui, e sem sessão válida
- * (conferida no banco, no servidor) vai para o login. O painel é só em português.
+ * Sem sessão válida (conferida no banco, no servidor) vai para o login. O painel é só em português.
+ * Atenção: ao navegar pelo menu o Next reaproveita este layout sem rodá-lo de novo. Por isso cada
+ * página chama exigirAdmin() (sessão + verificação em duas etapas), e cada ação também.
  */
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   if (!bancoConfigurado) irParaLogin();

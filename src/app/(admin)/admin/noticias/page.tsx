@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { exigirAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { Aviso } from "../Aviso";
@@ -8,6 +9,7 @@ export const metadata: Metadata = { title: "Notícias" };
 const data = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeZone: "America/Sao_Paulo" });
 
 export default async function NoticiasAdmin({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
+  await exigirAdmin(); // em cada página: o layout não roda de novo ao navegar pelo menu
   const busca = await searchParams;
   const noticias = await db.noticia.findMany({
     orderBy: { criadoEm: "desc" },
