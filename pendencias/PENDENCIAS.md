@@ -99,7 +99,7 @@ Fazer junto com os vídeos (item 1), na mesma estrutura:
 
 Limites do R2 (conferir em cloudflare.com/plans/developer-platform):
 - Grátis por mês: 10 GB, 1 milhão de gravações, 10 milhões de leituras, saída ilimitada.
-- Acima: US$ 0,015 por GB por mês.
+- Acima: US$ 0,015 por GB por mês até 31/12/2026; US$ 0,0185 a partir de 01/01/2027.
 - Exige cartão cadastrado, mesmo no plano grátis.
 
 ## 7. Plano B: trocar o Neon pelo Cloudflare D1

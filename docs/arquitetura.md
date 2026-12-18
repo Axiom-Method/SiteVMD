@@ -33,7 +33,8 @@ Visitante ──► Cloudflare DNS (domínio) ──► Worker "sitevmd" (Next.j
 - 10 ms de CPU por requisição; 50 subrequisições por requisição; 128 MB de memória.
 - Tamanho: a página de limites (06/12/2026) fala em 64 MiB sem compactar e diz que não há limite compactado.
   O limite antigo de 3 MB compactado era o que motivava reduzir o Worker; o nosso tem **2.393 KiB compactado** (medido em 06/12/2026).
-- Workers Paid: US$ 5/mês, 10 milhões de requisições/mês e até 5 min de CPU.
+- Workers Paid: US$ 5/mês (mínimo por conta), 10 milhões de requisições/mês e 30 milhões de ms de CPU incluídos;
+  acima, US$ 0,30 por milhão de requisições e US$ 0,02 por milhão de ms de CPU (conferido em 17/12/2026).
 
 **Neon (Free)**
 - 1 GB por projeto; ao passar, **as gravações são bloqueadas**.
@@ -41,10 +42,15 @@ Visitante ──► Cloudflare DNS (domínio) ──► Worker "sitevmd" (Next.j
 - Dorme após 5 min sem uso (não dá para desligar no Free); acorda em algumas centenas de milissegundos.
   Esperar mais não evita isso; o que alivia é o cache das páginas (`revalidate`), para o visitante não depender do banco.
 - 10 branches por projeto: usar uma branch separada para produção.
+- Plano pago mais barato (Launch): sem mensalidade mínima, US$ 0,106 por CU-hora e US$ 0,35 por GB-mês
+  (conferido em 17/12/2026). Evita o banco suspenso ao esgotar as CU-horas.
 
 **Cloudflare R2 (Free, por mês)**
 - 10 GB guardados, 1 milhão de gravações, 10 milhões de leituras; **saída grátis**.
-- Acima: US$ 0,015/GB-mês.
+- Acima: US$ 0,015/GB-mês até 31/12/2026 e **US$ 0,0185/GB-mês a partir de 01/01/2027** (contas que já pagam
+  ficam em 0,015 até 15/03/2027); gravações US$ 4,50 por milhão; leituras US$ 0,36 por milhão (conferido em 17/12/2026).
+- Fotos e vídeos ficam numa cópia na borda da Cloudflare por 1 dia (`src/lib/cache-borda.ts`): cada arquivo é lido do
+  R2 uma vez por datacenter, não uma vez por visita.
 - Envio em uma parte: até ~5 GiB por arquivo.
 - Se precisa de cartão: a página de preços não diz; conferir ao criar o bucket.
 
