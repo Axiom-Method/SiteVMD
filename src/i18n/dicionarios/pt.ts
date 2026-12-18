@@ -11,7 +11,7 @@ export const pt = {
   meta: {
     titulo: "VMD | Assessoria & Marketing Esportivo",
     descricao:
-      "Assessoria especializada no fortalecimento da imagem, posicionamento e valorização de atletas. Conectamos atletas a técnicos e olheiros.",
+      "Assessoria e marketing esportivo para atletas de futebol, futsal, vôlei, basquete e handebol: imagem, posicionamento e contato com técnicos e olheiros.",
     nomeSite: "VMD Assessoria & Marketing Esportivo",
     descricaoMarca: "Assessoria & Marketing Esportivo",
     idiomaContato: "Portuguese",
@@ -183,7 +183,7 @@ export const pt = {
 
   atletas: {
     metaTitulo: "Atletas",
-    metaDescricao: "Conheça os atletas representados pela VMD. Busque por esporte, posição, categoria e clube.",
+    metaDescricao: "Atletas de futebol, futsal, vôlei, basquete e handebol representados pela VMD. Busque por esporte, posição, categoria e clube.",
     eyebrow: "Para técnicos e olheiros",
     tituloA: "Nossos",
     tituloB: "atletas",

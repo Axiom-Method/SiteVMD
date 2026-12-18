@@ -15,7 +15,7 @@ import { Revelar } from "@/components/ui/Revelar";
 import { buscarPerfil } from "@/constants/atletas-perfil";
 import { linkWhatsApp } from "@/constants/site";
 import { iniciais } from "@/lib/utils";
-import { alternativas } from "@/i18n/config";
+import { alternativas, localizar } from "@/i18n/config";
 import { LinkIdioma } from "@/i18n/cliente";
 import { preencher } from "@/i18n/formatar";
 import { obterTextos } from "@/i18n/servidor";
@@ -29,16 +29,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const atleta = await buscarPerfil(slug);
   const { idioma, t } = await obterTextos();
   if (!atleta) return { title: t.perfil.naoEncontrado };
+  // Nome + posição + esporte no título e na descrição: é o que se pesquisa ("Fulano atacante futebol")
+  const posicao = traduzirValor(t, "posicoes", atleta.posicao);
+  const esporte = atleta.esporte && atleta.esporte !== "Outra" ? traduzirValor(t, "modalidades", atleta.esporte) : "";
+  const detalhes = [posicao, esporte].filter(Boolean).join(", ");
+  const descricao = atleta.posicao
+    ? preencher(t.perfil.metaDescricao, {
+        nome: atleta.nome,
+        posicao: posicao.toLowerCase(),
+        categoria: traduzirCategoria(t, atleta.categoria),
+        clube: atleta.clube,
+      })
+    : `${atleta.nome} · ${atleta.clube}`;
   return {
-    title: atleta.nome,
-    description: atleta.posicao
-      ? preencher(t.perfil.metaDescricao, {
-          nome: atleta.nome,
-          posicao: traduzirValor(t, "posicoes", atleta.posicao).toLowerCase(),
-          categoria: traduzirCategoria(t, atleta.categoria),
-          clube: atleta.clube,
-        })
-      : `${atleta.nome} · ${atleta.clube}`,
+    title: detalhes ? `${atleta.nome} – ${detalhes}` : atleta.nome,
+    description: esporte ? `${esporte} · ${descricao}` : descricao,
     alternates: alternativas(idioma, `/atletas/${atleta.slug}`),
     openGraph: { type: "profile", title: `${atleta.nome} | VMD`, images: [imagemPrevia(atleta.slug, atleta.foto, t.perfil.imagemAlt)] },
   };
@@ -58,7 +63,7 @@ export default async function PerfilAtletaPage({ params }: Props) {
   // Só atletas publicados (atleta.service)
   const atleta = await buscarPerfil(slug);
   if (!atleta) notFound();
-  const { t } = await obterTextos();
+  const { idioma, t } = await obterTextos();
   // Números vêm do banco (editados no painel admin); sem banco, os de exemplo
   const numeros = await numerosDoAtleta(atleta);
 
@@ -80,6 +85,8 @@ export default async function PerfilAtletaPage({ params }: Props) {
         dados={{
           "@type": "Person",
           name: atleta.nome,
+          url: `${process.env.APP_URL ?? "http://localhost:3000"}${localizar(idioma, `/atletas/${atleta.slug}`)}`,
+          image: atleta.foto ? new URL(atleta.foto, process.env.APP_URL ?? "http://localhost:3000").href : undefined,
           description: atleta.bio,
           jobTitle: funcao || undefined,
           height: atleta.alturaCm ? { "@type": "QuantitativeValue", value: atleta.alturaCm, unitCode: "CMT" } : undefined,

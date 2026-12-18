@@ -4,7 +4,7 @@ export const en: Dicionario = {
   meta: {
     titulo: "VMD | Sports Management & Marketing",
     descricao:
-      "Specialised management that strengthens athletes' image, positioning and value. We connect athletes with coaches and scouts.",
+      "Sports management and marketing for football, futsal, volleyball, basketball and handball athletes: image, positioning and contact with coaches and scouts.",
     nomeSite: "VMD Sports Management & Marketing",
     descricaoMarca: "Sports Management & Marketing",
     idiomaContato: "English",
@@ -173,7 +173,7 @@ export const en: Dicionario = {
 
   atletas: {
     metaTitulo: "Athletes",
-    metaDescricao: "Meet the athletes represented by VMD. Search by sport, position, age group and club.",
+    metaDescricao: "Football, futsal, volleyball, basketball and handball athletes represented by VMD. Search by sport, position, age group and club.",
     eyebrow: "For coaches and scouts",
     tituloA: "Our",
     tituloB: "athletes",

@@ -37,7 +37,10 @@ export default async function Home() {
           "@type": "Organization",
           name: t.meta.nomeSite,
           url: process.env.APP_URL ?? "http://localhost:3000",
-          description: t.rodape.texto,
+          logo: `${process.env.APP_URL ?? "http://localhost:3000"}/images/og-vmd.png`,
+          description: t.meta.descricao,
+          sameAs: SITE.instagram ? [SITE.instagram] : undefined,
+          knowsAbout: ["Futebol", "Futsal", "Vôlei", "Basquete", "Handebol", "Marketing esportivo", "Assessoria de atletas"],
           contactPoint: { "@type": "ContactPoint", telephone: `+${SITE.whatsapp}`, contactType: "customer service", availableLanguage: ["Portuguese", "English", "Spanish", "Italian"] },
         }}
       />

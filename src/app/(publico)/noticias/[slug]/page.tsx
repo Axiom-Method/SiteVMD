@@ -6,7 +6,7 @@ import { MidiaThumb } from "@/components/noticias/MidiaThumb";
 import { DadosEstruturados } from "@/components/seo/DadosEstruturados";
 import { Icone } from "@/components/ui/Icone";
 import { Revelar } from "@/components/ui/Revelar";
-import { alternativas, localizar } from "@/i18n/config";
+import { alternativas, LANG_HTML, localizar } from "@/i18n/config";
 import { LinkIdioma } from "@/i18n/cliente";
 import { formatarDataIdioma } from "@/i18n/formatar";
 import { obterTextos } from "@/i18n/servidor";
@@ -49,8 +49,14 @@ export default async function NoticiaPage({ params }: Props) {
         dados={{
           "@type": "NewsArticle",
           headline: noticia.titulo,
+          url,
+          mainEntityOfPage: url,
+          image: [new URL(noticia.imagem ?? "/images/og-vmd.png", url).href],
           datePublished: noticia.data,
-          publisher: { "@type": "Organization", name: "VMD Assessoria & Marketing Esportivo" },
+          description: (noticia.corpo?.[0] ?? noticia.titulo).slice(0, 160),
+          inLanguage: LANG_HTML[idioma],
+          author: { "@type": "Organization", name: t.meta.nomeSite, url: new URL("/", url).href },
+          publisher: { "@type": "Organization", name: t.meta.nomeSite, logo: { "@type": "ImageObject", url: new URL("/images/og-vmd.png", url).href } },
         }}
       />
       <article className="secao" aria-labelledby="noticia-titulo">

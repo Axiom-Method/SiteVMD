@@ -4,7 +4,7 @@ export const it: Dicionario = {
   meta: {
     titulo: "VMD | Procura e Marketing Sportivo",
     descricao:
-      "Consulenza specializzata nel rafforzare l'immagine, il posizionamento e il valore degli atleti. Mettiamo in contatto atleti con allenatori e osservatori.",
+      "Consulenza e marketing sportivo per atleti di calcio, futsal, pallavolo, pallacanestro e pallamano: immagine, posizionamento e contatto con allenatori e osservatori.",
     nomeSite: "VMD Procura e Marketing Sportivo",
     descricaoMarca: "Procura e Marketing Sportivo",
     idiomaContato: "Italian",
@@ -173,7 +173,7 @@ export const it: Dicionario = {
 
   atletas: {
     metaTitulo: "Atleti",
-    metaDescricao: "Scopri gli atleti rappresentati da VMD. Cerca per sport, ruolo, categoria e club.",
+    metaDescricao: "Atleti di calcio, futsal, pallavolo, pallacanestro e pallamano rappresentati da VMD. Cerca per sport, ruolo, categoria e club.",
     eyebrow: "Per allenatori e osservatori",
     tituloA: "I nostri",
     tituloB: "atleti",
