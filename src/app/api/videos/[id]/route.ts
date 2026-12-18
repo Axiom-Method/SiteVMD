@@ -1,9 +1,11 @@
+import { daBorda, guardarNaBorda } from "@/lib/cache-borda";
 import { bucketMidia, chaveVideo } from "@/lib/storage";
 
 /**
  * Toca um vídeo enviado pelo painel (arquivo no R2). Aceita pedidos de trecho (Range), que os navegadores
  * usam para começar a tocar antes do fim do download e para pular para outro ponto do vídeo.
- * O conteúdo de um id nunca muda, então o cache é longo.
+ * O conteúdo de um id nunca muda, então o cache é longo. Na borda da Cloudflare fica uma cópia inteira
+ * (src/lib/cache-borda.ts), que também atende os pedidos de trecho.
  */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -15,6 +17,17 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     "Accept-Ranges": "bytes",
     "Content-Disposition": "inline",
   };
+
+  const daCopia = await daBorda(req);
+  if (daCopia) return daCopia;
+  guardarNaBorda(req, async () => {
+    const inteiro = await bucket.get(chaveVideo(id));
+    return inteiro
+      ? new Response(inteiro.body, {
+          headers: { ...cabecalhos, "Content-Type": inteiro.httpMetadata?.contentType ?? "video/mp4", "Content-Length": String(inteiro.size) },
+        })
+      : null;
+  });
 
   // Só o formato "bytes=inicio-" ou "bytes=inicio-fim" (o que os players de vídeo pedem)
   const pedido = /^bytes=(\d+)-(\d*)$/.exec(req.headers.get("range") ?? "");
