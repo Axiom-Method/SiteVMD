@@ -6,7 +6,12 @@ O banco continua no Neon (PostgreSQL); o Prisma fala com ele pelo adaptador `@pr
 ## Plano
 
 Sem o `next/og` (prévias de link viraram PNG fixos), o Worker tem **2.393 KiB compactado** (medido em 06/12/2026),
-abaixo dos 3 MB que eram o limite do plano grátis: o **Workers Free** basta. Limites atuais em `docs/arquitetura.md`.
+abaixo dos 3 MB que eram o limite do plano grátis: o tamanho cabe no **Workers Free**. Limites atuais em `docs/arquitetura.md`.
+
+O que pode não caber é o processamento: o grátis permite **10 ms de CPU por requisição**, e as páginas são montadas
+na hora, com consulta ao banco. Isso ainda não foi medido em produção. Depois do deploy, conferir em
+*Workers & Pages → sitevmd → Metrics*; se houver erros por limite de CPU, passar para o **Workers Paid**
+(mínimo de US$ 5/mês por conta).
 
 ## Primeira vez
 
@@ -54,7 +59,9 @@ abaixo dos 3 MB que eram o limite do plano grátis: o **Workers Free** basta. Li
 8. Primeiro acesso ao painel: o painel abre direto em *Minha conta* e só libera o resto depois de ativar a
    **verificação em duas etapas** com o app autenticador do celular. Cada ADM ativa a sua.
 9. Imagens: o `next/image` usa o Cloudflare Images pelo binding `IMAGES` (`wrangler.jsonc`).
-   A cota grátis é de 5.000 transformações únicas por mês; passando disso é cobrado.
+   A cota grátis é de 5.000 transformações únicas por mês. No plano grátis, passar disso **não é cobrado**: as
+   transformações novas dão erro (`9422`) até virar o mês, e as que já estão em cache continuam abrindo. No Images pago,
+   são US$ 0,50 por 1.000 extras ([preços](https://developers.cloudflare.com/images/pricing/), conferido em 18/12/2026).
 
 ## Dia a dia
 
